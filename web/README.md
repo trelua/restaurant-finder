@@ -12,6 +12,10 @@ What lives where:
   review details and the venues' social links (`PROCESS.md` → "Social pages"), and
   copies the CRM tables to `data/online-backups/`. A sync also applies any new migration
   in `db/migrations/`, so merging one is a production change.
+- **`/follow`** is the Facebook deck (`PROCESS.md` → "Facebook deck"): the day's pages
+  to follow and unfollow by hand as Pomami, one card at a time. To see it locally, sync a
+  store that has social links (`import-socials.mjs` on a copy of the national store,
+  then `sync:local --db <copy>`), and set the area on the page.
 - **Online (this app, Vercel + Neon):** the pipeline and manual decisions. Nothing
   here changes what counts as verified until the laptop syncs.
 

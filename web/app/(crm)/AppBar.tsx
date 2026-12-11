@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 const LINKS = [
   { href: "/map", label: "Map", match: (path: string) => path === "/map" },
@@ -13,9 +14,14 @@ const LINKS = [
 
 export function AppBar({ email }: { email: string }) {
   const path = usePathname();
+  const nav = useRef<HTMLElement>(null);
+  // On a narrow phone the bar scrolls: keep the current section in view.
+  useEffect(() => {
+    nav.current?.querySelector<HTMLElement>("[aria-current=page]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [path]);
   return (
     <header className="appbar">
-      <nav aria-label="Sections">
+      <nav aria-label="Sections" ref={nav}>
         {LINKS.map((link) => (
           // The map is a plain page (ui/map.html), not part of this app's router.
           link.href === "/map"

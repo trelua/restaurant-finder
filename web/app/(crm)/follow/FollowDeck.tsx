@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, formatDay } from "../ui";
+import { api } from "../ui";
 
 // The Facebook deck (PROCESS.md, "Facebook deck"): one venue at a time. The big button
 // opens its page in the Facebook app; when the operator comes back to this page, the
@@ -147,7 +147,14 @@ export function FollowDeck() {
   const openAll = () => {
     let blocked = 0;
     for (const { card } of cards) {
-      for (const url of [card.facebook, card.instagram]) if (url && !window.open(url, "_blank", "noopener")) blocked++;
+      for (const url of [card.facebook, card.instagram]) {
+        if (!url) continue;
+        // Not the "noopener" feature: with it window.open always returns null, which
+        // would read as blocked. The opener is cut by hand instead.
+        const tab = window.open(url, "_blank");
+        if (tab) tab.opener = null;
+        else blocked++;
+      }
     }
     if (blocked) {
       setError("Il browser ha bloccato alcune schede: consenti i pop-up per questo sito (icona nella barra degli "
@@ -252,7 +259,7 @@ function CardView({ card, mode, pending, busy, onOpen, onFinish, onOutcome, left
     <section className={`deck-card ${mode}`}>
       {mode === "unfollow" ? (
         <p className="deck-kind">Smetti di seguire
-          {card.do_not_contact ? " · segnata Do not contact" : card.followed_on ? ` · seguita dal ${formatDay(card.followed_on)}` : ""}</p>
+          {card.do_not_contact ? " · segnata Do not contact" : card.followed_on ? ` · seguita il ${italianDay(card.followed_on)}` : ""}</p>
       ) : (
         <p className="deck-kind">Da seguire{card.no_website ? " · senza sito" : ""}
           {card.distance_km !== null ? ` · ${card.distance_km.toLocaleString("it-IT")} km` : ""}</p>
@@ -286,6 +293,11 @@ function CardView({ card, mode, pending, busy, onOpen, onFinish, onOutcome, left
       <p className="muted deck-left">{left === 1 ? "L'ultima di oggi." : `${left} oggi, questa compresa.`}</p>
     </section>
   );
+}
+
+function italianDay(day: string) {
+  const [y, m, d] = day.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("it-IT", { day: "numeric", month: "short", timeZone: "UTC" });
 }
 
 function EmptyState({ deck }: { deck: Deck }) {

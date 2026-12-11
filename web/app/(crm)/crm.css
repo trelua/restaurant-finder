@@ -32,8 +32,8 @@
 @media (max-width: 760px) {
   .who { display: none; }
   .appbar { gap: 2px; padding-left: 6px; padding-right: 6px; }
-  .nav-link { padding: 0 10px; font-size: 14px; }
-  .signout { margin-left: auto; padding: 0 6px; font-size: 13px; }
+  .nav-link { padding: 0 7px; font-size: 14px; }
+  .signout { margin-left: auto; padding: 0 4px; font-size: 12px; }
 }
 /* "More" menu (phone toolbar) */
 .more-menu { position: relative; }
