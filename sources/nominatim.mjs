@@ -1,4 +1,5 @@
 import { get } from "../lib/lib.mjs";
+import { socialsFromOsmTags } from "../lib/venue-socials.mjs";
 import { readFile } from "node:fs/promises";
 import {
   createLocationContext, normalizeLocationContext, resolveMunicipalityMetadata,
@@ -176,6 +177,7 @@ export function formatElement(element, location = {}) {
   const city = tags["addr:city"] || tags["addr:town"] || tags["addr:village"] || "";
   const locality = [postcode, city].filter(Boolean).join(" ");
   const address = [fullStreet, locality].filter(Boolean).join(", ");
+  const socials = socialsFromOsmTags(tags);
 
   return {
     name: normalizeName(name),
@@ -195,6 +197,7 @@ export function formatElement(element, location = {}) {
     coordinates_source: "osm",
     website: tags.website || tags["contact:website"] || undefined,
     phone: tags.phone || tags["contact:phone"] || undefined,
+    ...(socials.length ? { socials } : {}),
     cuisine: tags.cuisine || undefined,
     // Retain the established key so existing saved results and UI consumers
     // remain compatible. It is displayed to users as "OpenStreetMap".

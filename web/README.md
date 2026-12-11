@@ -9,7 +9,9 @@ What lives where:
 
 - **Laptop:** crawling, LLM review, the national store. `node sync-online.mjs` applies
   the manual decisions made online, then uploads the map snapshot and the per-venue
-  review details, and copies the CRM tables to `data/online-backups/`.
+  review details and the venues' social links (`PROCESS.md` → "Social pages"), and
+  copies the CRM tables to `data/online-backups/`. A sync also applies any new migration
+  in `db/migrations/`, so merging one is a production change.
 - **Online (this app, Vercel + Neon):** the pipeline and manual decisions. Nothing
   here changes what counts as verified until the laptop syncs.
 

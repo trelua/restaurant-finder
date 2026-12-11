@@ -131,6 +131,20 @@ as the laptop map, finds and sorts them in a table, keeps the people they meet a
 contacts, records a manual review that reaches the local store on the next sync, moves
 a venue through the pipeline, and creates its demo in Pomami.
 
+### Social pages (2026-12-11)
+
+For Pomami's marketing (`../marketing/docs/plans/factory.md`, step 5b) each venue keeps
+its Facebook page and Instagram account as its sources give them: Overture's `socials`
+(Meta's page id, for every Meta-sourced place), Facebook and Instagram addresses in
+Overture's `websites`, and, in town scans, OSM's `contact:facebook` and
+`contact:instagram`. `lib/venue-socials.mjs` normalises them and gives each a
+`page_hint` from the data alone (no request to Facebook); the store keeps them in
+`venue_socials`, per source record. New imports keep them; `import-socials.mjs` fills a
+store imported before (joined by Overture id). `sync-online.mjs` pushes them to Neon's
+`venue_socials` (migration `0003`), one row per venue and address. The prospecting use
+of these links is held by `PRIVACY.md` like the rest of the second purpose; the daily
+follow list that uses them is not built.
+
 ### CRM views (step 8)
 
 The map is the geographic view; a CRM also needs the classic one. The operator decided

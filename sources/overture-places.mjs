@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { extname, resolve } from "node:path";
 import { sourceResult } from "../source-run.mjs";
 import { normalizeLocationContext } from "../lib/location-context.mjs";
+import { socialsFromOverture } from "../lib/venue-socials.mjs";
 
 const FOOD_CATEGORIES = new Map([
   ["restaurant", "restaurant"],
@@ -117,6 +118,7 @@ export function mapOverturePlace(value, location) {
   const website = firstString(record.websites);
   const phone = firstString(record.phones);
   const sourceUrl = providerRecordUrl(record, id);
+  const socials = socialsFromOverture(record);
   const item = {
     name,
     type: category[1],
@@ -135,6 +137,7 @@ export function mapOverturePlace(value, location) {
     coordinates_source: "overture_geometry",
     website: website || undefined,
     phone: phone || undefined,
+    socials: socials.length ? socials : undefined,
     confidence,
     overture_id: id,
     provider_place_id: id,
@@ -306,6 +309,7 @@ function overtureProvenance(id, sourceUrl, category, localEvidence, spatialAssig
     address: fact("overture_address"), postcode: fact("overture_address"),
     latitude: fact("overture_geometry"), longitude: fact("overture_geometry"),
     website: fact("overture_website"), phone: fact("overture_phone"),
+    socials: fact("overture_socials"),
     overture_id: fact("overture_stable_id"), provider_place_id: fact("overture_stable_id"),
     provider_record_url: fact("overture_source_reference"),
     local_evidence: fact(localEvidence.join("+")),
