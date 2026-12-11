@@ -142,8 +142,34 @@ Overture's `websites`, and, in town scans, OSM's `contact:facebook` and
 `venue_socials`, per source record. New imports keep them; `import-socials.mjs` fills a
 store imported before (joined by Overture id). `sync-online.mjs` pushes them to Neon's
 `venue_socials` (migration `0003`), one row per venue and address. The prospecting use
-of these links is held by `PRIVACY.md` like the rest of the second purpose; the daily
-follow list that uses them is not built.
+of these links is held by `PRIVACY.md` like the rest of the second purpose.
+
+### Facebook deck (2026-12-11)
+
+The daily follow list that uses those links (marketing plan, step 5b; the owner's rules
+of 2026-12-11), at `/follow` in the online app. Meta offers no way to follow a page from
+another site (tested by the owner: the Page Plugin's *Segui* opens Facebook), so it is a
+deck: one venue at a time, a big button that opens its page in the Facebook app, and on
+coming back the venue is recorded as followed and the next one is ready. *Annulla*,
+*Non è la loro o è ferma* and *Salta* stay one tap away. On a computer, *Apri tutti*
+opens the day's pages as tabs, then one screen confirms them with exceptions.
+
+- **Order** (`lib/facebook-deck.mjs`): unfollows due first (*Smetti di seguire*, 60 days
+  after the follow; at once for a venue marked do not contact while followed), then new
+  follows: from the area (a municipality and a radius, the deck's setting; until set the
+  deck says it needs one), ring by ring outward, venues with no website of their own
+  first within each ring. Never a venue marked do not contact, never a customer (stage
+  won, or active in Pomami), never one with a Facebook outcome already: an unfollowed
+  venue is never followed again, nor one marked *Non è la loro*.
+- **Limits**: *Tieni* keeps a follow past 60 days; customers are never unfollowed. No
+  new follow once 1,000 are active. Pace: 10 follows and 10 unfollows a weekday to start
+  (the setting), none at the weekend.
+- **Records**: each outcome is an activity on the venue (`pipeline_events`, kind
+  `facebook`, with `outcome`, the Italian day, and the pages followed as its note), in
+  the venue's timeline and in Activities. A follow is not a sales stage: the venue does
+  not enter the pipeline, so migration `0004` drops the activity's foreign key to
+  `pipeline`. Settings live in `deck_settings`. A Facebook outcome does not extend a
+  contact's retention period.
 
 ### CRM views (step 8)
 

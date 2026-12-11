@@ -2,19 +2,19 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { PIPELINE_STAGES, STAGE_LABEL, TOUCH_LABEL } from "@/lib/labels";
+import { OUTCOME_LABEL, PIPELINE_STAGES, STAGE_LABEL, TOUCH_LABEL } from "@/lib/labels";
 import { api, formatDay, StageTag } from "../ui";
 
 // Every touch and stage change across venues, newest first, a page at a time
 // (keyset on date and id): "what did I do this week", "every letter sent in May".
 
 type ActivityRow = {
-  id: string; venue_id: string; kind: string; stage_from: string | null; stage_to: string | null; note: string;
+  id: string; venue_id: string; kind: string; outcome: string | null; stage_from: string | null; stage_to: string | null; note: string;
   happened_on: string; created_by: string; contact_name: string | null; venue_name: string; municipality: string;
   province: string; stage: string;
 };
 type Page = { items: ActivityRow[]; next: string };
-const KINDS = ["visit", "card", "letter", "call", "email", "note", "stage", "demo"];
+const KINDS = ["visit", "card", "letter", "call", "email", "note", "stage", "demo", "facebook"];
 
 function weekStart(): string {
   const now = new Date();
@@ -91,7 +91,7 @@ export function ActivitiesTable({ initialQuery }: { initialQuery: string }) {
                 <td style={{ whiteSpace: "nowrap" }}>{formatDay(row.happened_on)}</td>
                 <td>{row.kind === "stage"
                   ? <>{row.stage_from ? `${STAGE_LABEL[row.stage_from] ?? row.stage_from} → ` : "Added as "}<b>{STAGE_LABEL[row.stage_to ?? ""] ?? row.stage_to}</b></>
-                  : <b>{TOUCH_LABEL[row.kind] ?? row.kind}</b>}</td>
+                  : <><b>{TOUCH_LABEL[row.kind] ?? row.kind}</b>{row.outcome ? <>: {OUTCOME_LABEL[row.outcome] ?? row.outcome}</> : null}</>}</td>
                 <td><Link href={`/venues/${encodeURIComponent(row.venue_id)}`} prefetch={false}>{row.venue_name}</Link>{" "}
                   <StageTag stage={row.stage} />
                   <div className="muted">{row.municipality}{row.province ? ` (${row.province})` : ""}</div></td>

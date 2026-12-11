@@ -3,6 +3,7 @@ import {
   createContact, CrmInputError, deleteContact, deleteView, listActivities, listContacts, savedViews, saveView,
   updateContact,
 } from "@rf/crm-records.mjs";
+import { buildDeck, DeckInputError, recordOutcome, saveDeckSettings, undoOutcome } from "@rf/facebook-deck.mjs";
 import { parseFilters } from "@rf/national-leads.mjs";
 import { CrmError, pipelineEntry, pipelineList, recordPomovi, STAGES, updatePipeline } from "@/lib/crm";
 import { db } from "@/lib/db";
@@ -20,11 +21,15 @@ import { currentEmail, unauthorized } from "@/lib/session";
 //   GET    contacts?q&sort&due&cursor                             the contacts table
 //   GET    activities?kind&from&to&stage&venue&cursor             the activity log
 //   GET    views?page=leads|contacts|activities                   saved views
+//   GET    deck                  the day's Facebook deck (unfollows due, then new follows)
 //   POST   venue                 add to the pipeline / change stage / next action / add a touch
 //   POST   contact               add a contact to a venue ({ venue_id, ...fields })
 //   POST   contact/ID            change a contact
 //   DELETE contact/ID?reason=request|retention|mistake             erase a contact
 //   POST   view                  save a view ({ page, name, query }); DELETE view/ID
+//   POST   deck                  record an outcome ({ venue_id, outcome, undo? })
+//   POST   deck/undo             remove one of today's outcomes ({ id })
+//   POST   deck/settings         the deck's area and pace ({ municipality, province, radius_km, pace })
 //   POST   demo                  create the venue's demo in Pomami
 //   POST   pomovi-refresh        read every bridged venue's demo state from Pomami
 
@@ -56,9 +61,21 @@ export async function GET(request: Request, { params }: Params) {
         cursor: query.get("cursor") || "", due: query.get("due") === "1" });
     }
     if (route === "activities") {
-      return listActivities(sql, { kinds: list("kind"), stages: list("stage"), from: query.get("from") || "",
+      const page = await listActivities(sql, { kinds: list("kind"), stages: list("stage"), from: query.get("from") || "",
         to: query.get("to") || "", venueId: query.get("venue") || "", cursor: query.get("cursor") || "" });
+      // Facebook outcomes can be on venues outside the pipeline: name them from the index.
+      if (page.items.some((row: { venue_name: string | null }) => row.venue_name === null)) {
+        const index = await leadIndex();
+        for (const row of page.items) {
+          if (row.venue_name !== null) continue;
+          const venue = index.venue(index.indexOf(row.venue_id));
+          Object.assign(row, { venue_name: venue?.name ?? row.venue_id, municipality: venue?.municipality ?? "",
+            province: venue?.province ?? "" });
+        }
+      }
+      return page;
     }
+    if (route === "deck") return buildDeck(sql, await leadIndex());
     if (route === "views") return { items: await savedViews(sql, query.get("page")) };
     return null;
   });
@@ -99,6 +116,17 @@ export async function POST(request: Request, { params }: Params) {
       return Response.json({ contact });
     }
     if (route === "view") return Response.json({ view: await saveView(sql, body, email) });
+    if (route === "deck") {
+      const result = await recordOutcome(sql, index, body, email);
+      overlayChanged();
+      return Response.json(result);
+    }
+    if (route === "deck/undo") {
+      const result = await undoOutcome(sql, body.id);
+      overlayChanged();
+      return Response.json(result);
+    }
+    if (route === "deck/settings") return Response.json({ settings: await saveDeckSettings(sql, index, body, email) });
     if (route === "demo") return Response.json(await requestDemo(index, String(body.venue_id || ""), email));
     if (route === "pomovi-refresh") {
       const venues = await listBridged();
@@ -107,7 +135,7 @@ export async function POST(request: Request, { params }: Params) {
       return Response.json({ refreshed: venues.length });
     }
   } catch (error) {
-    if (error instanceof CrmError || error instanceof CrmInputError) {
+    if (error instanceof CrmError || error instanceof CrmInputError || error instanceof DeckInputError) {
       return Response.json({ error: error.message }, { status: 400 });
     }
     if (error instanceof NoSnapshotError) return Response.json({ error: error.message }, { status: 503 });
@@ -142,7 +170,7 @@ async function answer(handler: () => Promise<unknown>) {
     if (result === null) return Response.json({ error: "not found" }, { status: 404 });
     return Response.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    if (error instanceof CrmError || error instanceof CrmInputError) {
+    if (error instanceof CrmError || error instanceof CrmInputError || error instanceof DeckInputError) {
       return Response.json({ error: error.message }, { status: 400 });
     }
     if (error instanceof NoSnapshotError) return Response.json({ error: error.message }, { status: 503 });
