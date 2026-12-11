@@ -38,10 +38,11 @@ export async function pipelineEntry(venueId: string) {
     next_action_on::text, lost_reason, pomovi_venue_id, pomovi_slug, pomovi_status, pomovi_public_url,
     pomovi_wizard_url, pomovi_menu_items, pomovi_checked_at, created_at, updated_at
     FROM pipeline WHERE venue_id = ${venueId}`;
-  const events = row ? await sql`SELECT e.id, e.kind, e.stage_from, e.stage_to, e.note, e.happened_on::text,
+  // A venue outside the pipeline can still have activities: its Facebook outcomes.
+  const events = await sql`SELECT e.id, e.kind, e.outcome, e.stage_from, e.stage_to, e.note, e.happened_on::text,
       e.created_by, e.created_at, e.contact_id, c.name AS contact_name
     FROM pipeline_events e LEFT JOIN contacts c ON c.id = e.contact_id
-    WHERE e.venue_id = ${venueId} ORDER BY e.happened_on DESC, e.id DESC LIMIT 100` : [];
+    WHERE e.venue_id = ${venueId} ORDER BY e.happened_on DESC, e.id DESC LIMIT 100`;
   return { entry: row ?? null, events };
 }
 

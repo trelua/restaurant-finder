@@ -12,7 +12,12 @@ export const OPEN_STAGES = ["shortlisted", "demo_requested", "demo_ready", "cont
 
 export const TOUCH_LABEL: Record<string, string> = {
   visit: "Visit", card: "Card left", letter: "Letter", call: "Call", email: "Email", note: "Note",
-  stage: "Stage change", demo: "Demo",
+  stage: "Stage change", demo: "Demo", facebook: "Facebook",
+};
+/** Facebook outcomes (the deck, /follow), in the words of its buttons. */
+export const OUTCOME_LABEL: Record<string, string> = {
+  followed: "Seguita", not_theirs: "Non è la loro o è ferma", skipped: "Saltata", unfollowed: "Smesso di seguire",
+  kept: "Tenuta",
 };
 export const TOUCH_KINDS = ["visit", "card", "letter", "call", "email", "note"];
 
