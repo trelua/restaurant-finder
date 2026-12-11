@@ -1,6 +1,6 @@
 # Execution status
 
-Updated: 2026-10-20 (town listing deployed; counts unchanged)
+Updated: 2026-12-11 (social pages on branch `social-pages`, draft PR, not merged)
 Branch: `main`
 
 ## Current counts
@@ -143,6 +143,31 @@ contact details are copied to the CRM. The ordinary Google guards remain in plac
 The original integration's production rollout and Hobby measurement were completed
 on 2026-10-17; the town-list timings above are local measurements.
 
+## Social pages (branch `social-pages`, draft PR; not merged, nothing in production)
+
+Built for Pomami's marketing plan, step 5b (`PROCESS.md` → "Social pages"). Measured with
+`node import-socials.mjs --dry-run` on the national store (read only) and for real on a
+copy of it, then synced to a local PGlite database (159,880 rows online):
+
+| Of 156,057 venues | Venues |
+|---|---:|
+| With a Facebook page | 154,557 |
+| With an Instagram account | 3,492 (all from Overture's `websites`; its `socials` has none) |
+| With both / either | 3,482 / 154,567 |
+| With more than one Facebook page | 1,822 |
+
+Every Overture Facebook link is Meta's numeric page id, so numeric-versus-name says
+nothing. The data-only hint per venue (best link): 1,069 a chosen name (`named`), 87,726
+Meta page whose record has an email (`meta_email`), 62,826 a phone or website but no
+email (`meta_contacts`), 2,936 none of the three (`meta_bare`, the likeliest automatic
+place pages). OSM adds nothing to the national store (it is Overture only).
+
+To ship (operator's approval): merge, then `node import-socials.mjs --overture-manifest
+data/overture/2026-07-22.0/italy-places-bbox.manifest.json --store
+data/istat/2026-01-01/derived/italy-import.sqlite` (about 1.5 min) and the sync, which
+applies migration `0003` to Neon and pushes the links. Their use for prospecting waits on
+the `PRIVACY.md` gate (its own draft PR).
+
 ## Track 2: website verification (on operator request)
 
 The frozen reviewer (MiMo v2.6 Pro, prompt `llm-ownership-dev-3`,
@@ -213,17 +238,13 @@ was approved on 2026-10-20; further CRM features remain the operator's choice.
 
 ## Last verification
 
-2026-10-20 — release verification:
+2026-12-11, branch `social-pages`:
 
-- `node --test lib/pomovi-signups.test.mjs lib/national-leads.test.mjs`: **22/22**.
-- `cd web && npm run typecheck`: clean.
-- CLI 58.0.0: owner device login completed; `vercel whoami` confirmed
-  `lorenzozanchetta`. Deployment from clean `main` `a2c7c69` completed READY;
-  Vercel build and TypeScript passed.
-- Live `https://restaurants.trelua.com/signin`: **200**;
-  `/api/pomovi/search?municipality=Oderzo&all=1&province=TV`: **401**, `no-store`,
-  without its bearer; `/api/national/meta`: **401** without operator login.
-- No production database access, sync, manual review, paid extraction or model call.
+- `npm test`: **312/312**. `cd web && npm run typecheck`: clean.
+- `node import-socials.mjs --dry-run` on the national store; the real run on a copy
+  (`written` 159,881 per source record); `sync-online.mjs --no-reviews --no-details
+  --no-backup` against a local PGlite: migrations `0001`–`0003` applied, 159,880 links
+  pushed. No Neon, Vercel or production access.
 
 ## Blockers
 
