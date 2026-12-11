@@ -8,6 +8,7 @@ const LINKS = [
   { href: "/leads", label: "Leads", match: (path: string) => path.startsWith("/leads") || path.startsWith("/venues") },
   { href: "/contacts", label: "Contacts", match: (path: string) => path.startsWith("/contacts") },
   { href: "/activities", label: "Activities", match: (path: string) => path.startsWith("/activities") },
+  { href: "/follow", label: "Facebook", match: (path: string) => path.startsWith("/follow") },
 ];
 
 export function AppBar({ email }: { email: string }) {

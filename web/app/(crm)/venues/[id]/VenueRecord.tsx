@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import {
   CATEGORY_LABEL, CHANNEL_LABEL, PIPELINE_STAGES, REGION_NAME, ROLE_LABEL, SOURCE_LABEL, STAGE_LABEL, TOUCH_KINDS,
-  TOUCH_LABEL, today, websiteHost,
+  OUTCOME_LABEL, TOUCH_LABEL, today, websiteHost,
 } from "@/lib/labels";
 import { api, Due, formatDay, StageTag, StatusDot } from "../../ui";
 
@@ -22,8 +22,8 @@ type Entry = {
   pomovi_menu_items: number | null;
 };
 type Event = {
-  id: string; kind: string; stage_from: string | null; stage_to: string | null; note: string; happened_on: string;
-  created_by: string; contact_name: string | null;
+  id: string; kind: string; outcome: string | null; stage_from: string | null; stage_to: string | null; note: string;
+  happened_on: string; created_by: string; contact_name: string | null;
 };
 export type Contact = {
   id: string; name: string; role: string; phone: string; email: string; preferred_channel: string; source: string;
@@ -112,7 +112,8 @@ export function VenueRecord({ initial }: { initial: Record_ }) {
                       {event.kind === "stage"
                         ? <>{event.stage_from ? `${STAGE_LABEL[event.stage_from] ?? event.stage_from} → ` : "Added as "}
                           <b>{STAGE_LABEL[event.stage_to ?? ""] ?? event.stage_to}</b></>
-                        : <b>{TOUCH_LABEL[event.kind] ?? event.kind}</b>}
+                        : <><b>{TOUCH_LABEL[event.kind] ?? event.kind}</b>
+                          {event.outcome ? <>: {OUTCOME_LABEL[event.outcome] ?? event.outcome}</> : null}</>}
                       {event.contact_name ? <> with {event.contact_name}</> : null}
                       {event.note ? <> — {event.note}</> : null}
                       <div className="when">{formatDay(event.happened_on)} · {event.created_by}</div>

@@ -177,3 +177,33 @@ table.plain tr:hover td { background: var(--hover); }
   table.plain td { display: block; border: 0; padding: 1px 0; }
   table.plain td[data-empty="true"] { display: none; }
 }
+
+/* Facebook deck (/follow): one venue at a time, thumb-sized */
+.deck { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 16px calc(40px + var(--safe-bottom)); }
+.deck-inner { max-width: 560px; margin: 0 auto; display: grid; gap: 12px; }
+.deck-head h1 { font-size: 22px; margin: 4px 0 2px; }
+.deck-head p { margin: 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+.deck-card { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: grid; gap: 8px; }
+.deck-card.unfollow { border-color: #f59e0b; }
+.deck-card.empty p { margin: 6px 0; font-size: 16px; }
+.deck-card h2 { font-size: 24px; margin: 0; line-height: 1.2; }
+.deck-card h2 a { color: var(--fg); text-decoration: none; }
+.deck-card > p { margin: 0; }
+.deck-kind { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.deck-card.unfollow .deck-kind { color: #b45309; }
+.deck-open { display: flex; align-items: center; justify-content: center; min-height: 64px; border-radius: 16px;
+  background: #1877f2; color: #fff !important; font-size: 19px; font-weight: 700; text-decoration: none; margin: 4px 0; }
+.deck-card.unfollow .deck-open { background: #b45309; }
+.deck-open.instagram { background: #c13584; }
+.deck-alt { display: flex; flex-wrap: wrap; gap: 8px; }
+.deck-left { font-size: 13px; }
+.deck-last { display: grid; gap: 8px; background: var(--soft); border-radius: 14px; padding: 10px 12px; font-size: 15px; }
+.deck-all { margin: 0; font-size: 14px; }
+.deck-settings { border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; }
+.deck-settings summary { font-weight: 600; cursor: pointer; }
+.deck-settings form { margin-top: 10px; }
+.deck-batch ul { list-style: none; padding: 0; margin: 0; }
+.deck-batch li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0;
+  border-bottom: 1px solid var(--line); }
+.deck-batch .tag { margin-left: 6px; font-size: 12px; color: #b45309; font-weight: 600; }
+.linkish { border: 0; background: none; padding: 0 4px; font-weight: 700; text-decoration: underline; color: inherit; }
