@@ -1,6 +1,6 @@
 # Execution status
 
-Updated: 2026-12-11 (social pages on branch `social-pages`, draft PR, not merged)
+Updated: 2026-12-11 (social pages and the Facebook deck on draft branches, not merged)
 Branch: `main`
 
 ## Current counts
@@ -168,6 +168,17 @@ data/istat/2026-01-01/derived/italy-import.sqlite` (about 1.5 min) and the sync,
 applies migration `0003` to Neon and pushes the links. Their use for prospecting waits on
 the `PRIVACY.md` gate (its own draft PR).
 
+## Facebook deck (branch `daily-deck`, draft PR on top of `social-pages`; not merged)
+
+`/follow`, the daily follow list (`PROCESS.md` → "Facebook deck"), with migration
+`0004_facebook_deck.sql` (not applied to Neon). Waits for the operator: the privacy gate
+(`privacy-gate`), the social links (`social-pages`), then this; the area is unset, so the
+deck asks for one. Checked on a local copy (PGlite, the national store's copy with its
+links): at 390 px the needs-area state, the deck from Oderzo (TV), a return from
+Facebook recording the follow and showing the next venue, *Annulla*, *Non è la loro*, an
+unfollow card for a follow dated 61 days back, the venue's timeline and Activities; at
+1280 px *Apri tutti* and its confirm screen.
+
 ## Track 2: website verification (on operator request)
 
 The frozen reviewer (MiMo v2.6 Pro, prompt `llm-ownership-dev-3`,
@@ -237,6 +248,13 @@ and typing filters them without more search requests. Both services' deployment
 was approved on 2026-10-20; further CRM features remain the operator's choice.
 
 ## Last verification
+
+2026-12-11, branch `daily-deck` (on `social-pages`):
+
+- `npm test`: **322/322** (10 new in `lib/facebook-deck.test.mjs`). `cd web && npm run
+  typecheck`: clean. Local copy: `sync-online.mjs --no-reviews --no-details --no-backup
+  --db <copy>` to a scratch PGlite applied `0001`–`0004`; browser check as above. No
+  Neon, Vercel or production access.
 
 2026-12-11, branch `social-pages`:
 
