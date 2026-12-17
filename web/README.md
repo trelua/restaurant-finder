@@ -43,8 +43,12 @@ decisions made against the local database never reach the real national store.
   `node --no-network-family-autoselection --dns-result-order=ipv4first --env-file=.env.local sync-online.mjs`
   (the IPv4 flags are the ones bh-os needs on this laptop; about 35 s the first time).
 - **Deploy:** since 2026-11-14 the Vercel project is connected to
-  `trelua/restaurant-finder`: a merge to `main` deploys production and other
-  branches get previews (Root Directory `web`, files outside it included). The
+  `trelua/restaurant-finder`: a merge to `main` deploys production (Root
+  Directory `web`, files outside it included). Other branches build nothing:
+  the Ignored Build Step is `[ -n "$VERCEL_GIT_COMMIT_REF" ] && [
+  "$VERCEL_GIT_COMMIT_REF" != "main" ]` (2026-12-17). From 2026-11-15 to
+  2026-12-17 the old step, on `VERCEL_ENV`, cancelled every production build
+  from Git, so nothing went live. The
   CLI still works from the repository root (`npx vercel deploy --prod`), where
   `.vercelignore` is an allowlist (`web/`, `lib/`, `ui/`): the CLI does not read
   `.gitignore`, and `data/` holds 8 GB of stores.

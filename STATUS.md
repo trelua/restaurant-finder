@@ -1,6 +1,6 @@
 # Execution status
 
-Updated: 2026-12-17 (dependency sweep merged, not deployed; counts unchanged)
+Updated: 2026-12-17 (dependency sweep merged and deployed: `e69434a`, `dpl_GKdJfoTuNgDvZhweyi2jsRz7kYVY`; counts unchanged)
 Branch: `main`
 
 ## Current counts
