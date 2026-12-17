@@ -1,6 +1,6 @@
 # Execution status
 
-Updated: 2026-10-20 (town listing deployed; counts unchanged)
+Updated: 2026-12-17 (dependency sweep merged, not deployed; counts unchanged)
 Branch: `main`
 
 ## Current counts
@@ -213,16 +213,20 @@ was approved on 2026-10-20; further CRM features remain the operator's choice.
 
 ## Last verification
 
-2026-10-20 — release verification:
+2026-12-17 — dependency sweep (lockfiles only, every package within its major; not
+deployed):
 
-- `node --test lib/pomovi-signups.test.mjs lib/national-leads.test.mjs`: **22/22**.
-- `cd web && npm run typecheck`: clean.
-- CLI 58.0.0: owner device login completed; `vercel whoami` confirmed
-  `lorenzozanchetta`. Deployment from clean `main` `a2c7c69` completed READY;
-  Vercel build and TypeScript passed.
-- Live `https://restaurants.trelua.com/signin`: **200**;
-  `/api/pomovi/search?municipality=Oderzo&all=1&province=TV`: **401**, `no-store`,
-  without its bearer; `/api/national/meta`: **401** without operator login.
+- `web/`: `npm audit` 1 critical / 2 high / 1 moderate → **0** (`next` 16.3.6 →
+  16.5.2, `sharp` 0.35.6, `source-map-js` 1.3.0, `semver` 7.8.6; also `postgres`
+  3.4.11, `jose` 6.3.1). Root: 0 before and after (`postgres` 3.4.11, `proj4` 2.23,
+  `pglite` 0.5.17).
+- `npm test`: **304/304** (a first run hit the known `lib/lib.test.mjs` flake
+  under *Operating notes*, 303/304; it passed alone and on the rerun).
+- `cd web && npm run typecheck`: clean; `npm run build` (no `.env.local`): passes.
+- Both lockfiles pass `npx npm@10.9.9 ci --dry-run`.
+- Merging `main` does not deploy: the Vercel project's Ignored Build Step
+  (`[ "$VERCEL_ENV" != "production" ]`) cancels Git builds, production included.
+  Production is still the CLI deployment of `e514c80` (2026-11-16).
 - No production database access, sync, manual review, paid extraction or model call.
 
 ## Blockers
