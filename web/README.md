@@ -11,7 +11,9 @@ What lives where:
   the manual decisions made online, then uploads the map snapshot and the per-venue
   review details and the venues' social links (`PROCESS.md` → "Social pages"), and
   copies the CRM tables to `data/online-backups/`. A sync also applies any new migration
-  in `db/migrations/`, so merging one is a production change.
+  in `db/migrations/`, so merging one is a production change. A merge deploys the code but
+  applies no migration: when the new code needs the new tables and the old code can live
+  with them, run the sync from the branch first, then merge.
 - **`/follow`** is the Facebook deck (`PROCESS.md` → "Facebook deck"): the day's pages
   to follow and unfollow by hand as Pomami, one card at a time. To see it locally, sync a
   store that has social links (`import-socials.mjs` on a copy of the national store,
@@ -47,7 +49,7 @@ decisions made against the local database never reach the real national store.
   `vercel env pull` writes them to the root `.env.local` (gitignored).
 - **Sync** from the repository root, after each publish:
   `node --no-network-family-autoselection --dns-result-order=ipv4first --env-file=.env.local sync-online.mjs`
-  (the IPv4 flags are the ones bh-os needs on this laptop; about 35 s the first time).
+  (the IPv4 flags were for the old laptop; the Mac mini works without them; about 20 s).
 - **Deploy:** since 2026-11-14 the Vercel project is connected to
   `trelua/restaurant-finder`: a merge to `main` deploys production (Root
   Directory `web`, files outside it included). Other branches build nothing:
@@ -67,7 +69,8 @@ decisions made against the local database never reach the real national store.
   `AUTH_SECRET` and `AUTH_OWNER_EMAILS`. A changed variable needs a redeploy. While the
   OAuth audience is *Testing*, the address must be listed under Audience → Test users.
 
-Neon's free plan: 0.5 GB (the app uses about 90 MB) and 6 hours of point-in-time
+Neon's free plan: 1 GB per project on its plans page (2026-12-22; 0.5 GB when this was set
+up; the app uses about 160 MB since the social links) and 6 hours of point-in-time
 restore, which is why every sync also backs up the CRM tables to `data/online-backups/`.
 
 ## Pomami bridge
