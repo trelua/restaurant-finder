@@ -70,6 +70,14 @@ test("converts an Overpass venue with structured identity fields", () => {
   });
 });
 
+test("keeps an Overpass venue's Facebook and Instagram tags as social links", () => {
+  const venue = formatElement({ type: "node", id: 7, lat: 45.78, lon: 12.49, tags: { amenity: "bar",
+    name: "Barhacca", "contact:facebook": "https://www.facebook.com/barhacca", "contact:instagram": "barhacca" } });
+  assert.deepEqual(venue.socials.map((link) => `${link.platform}:${link.url}:${link.origin}`), [
+    "facebook:https://www.facebook.com/barhacca:osm_contact",
+    "instagram:https://www.instagram.com/barhacca/:osm_contact"]);
+});
+
 test("resolves a multiword municipality once and retains its complete identity", async () => {
   let query;
   const context = await resolveLocationContext("Motta di Livenza", "TV", {
