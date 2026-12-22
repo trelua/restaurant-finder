@@ -38,6 +38,8 @@ or enrichment unrelated to that purpose without a new legal-basis and
 compatibility assessment.
 
 **Second purpose, B2B prospecting (operator decision 2026-09-27; not yet cleared).**
+The gate's answers (assessment, Art. 14 notice, processors) are drafted in
+[`PROSPECTING-PRIVACY.md`](PROSPECTING-PRIVACY.md), awaiting the controller's signature.
 The online lead CRM (`web/`, `PROCESS.md` → "Online lead CRM") uses the same venue
 records to choose and track venues the operator offers Pomami to, in person or by
 post. Before the app is used to contact any venue, the controller must: complete and
