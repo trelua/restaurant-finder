@@ -1,6 +1,6 @@
 # Execution status
 
-Updated: 2026-12-17 (dependency sweep merged and deployed: `e69434a`, `dpl_GKdJfoTuNgDvZhweyi2jsRz7kYVY`; counts unchanged); 2026-12-11 (social pages and the Facebook deck on draft branches, not merged)
+Updated: 2026-12-22 (the Facebook deck and the venues' social links are live: `181fcd9`, `dpl_HYH7csEzux6EfsGun8Z2bBzf77SB`; map counts unchanged)
 Branch: `main`
 
 ## Current counts
@@ -30,7 +30,7 @@ names would mean new tokens set in both apps at once. The database columns
 names. Dated entries below say Pomovi as written.
 
 Live at <https://restaurants.trelua.com> (also restaurant-finder-iota.vercel.app):
-Vercel project `restaurant-finder` (Hobby, root directory `web`), Neon
+Vercel project `restaurant-finder` (Pro since 2026-11-14, root directory `web`), Neon
 `restaurant-finder` (free plan, eu-central-1), Google sign-in for `AUTH_OWNER_EMAILS`.
 First sync 2026-09-27: snapshot `3a86b85efbc5`, 86,895 venue details, 0 manual reviews.
 Setup, sync, and deploy commands: `web/README.md`.
@@ -109,8 +109,8 @@ wizard that starts branding and menu search by itself when opened from
 `wizard_url`. This app's client (`web/lib/pomovi.ts`) needed no change: the answer
 matches the contract it reads.
 
-Before real outreach (operator): clear the "Second purpose, B2B prospecting" items in
-`PRIVACY.md`, and move Vercel to Pro when the app is first used to contact a venue.
+Before letters and visits (operator): clear the "Second purpose, B2B prospecting" items in
+`PRIVACY.md`. Vercel is on Pro since 2026-11-14.
 
 ## Integration — Pomovi self-signup (live behind Pomovi's gate)
 
@@ -143,11 +143,11 @@ contact details are copied to the CRM. The ordinary Google guards remain in plac
 The original integration's production rollout and Hobby measurement were completed
 on 2026-10-17; the town-list timings above are local measurements.
 
-## Social pages (branch `social-pages`, draft PR; not merged, nothing in production)
+## Social pages (live 2026-12-22)
 
-Built for Pomami's marketing plan, step 5b (`PROCESS.md` → "Social pages"). Measured with
-`node import-socials.mjs --dry-run` on the national store (read only) and for real on a
-copy of it, then synced to a local PGlite database (159,880 rows online):
+Built for Pomami's marketing plan, step 5b (`PROCESS.md` → "Social pages"; PR #11). The
+national store holds 159,881 links per source record; Neon's `venue_socials` 159,880, one
+per venue and address (migration `0003`):
 
 | Of 156,057 venues | Venues |
 |---|---:|
@@ -162,22 +162,27 @@ Meta page whose record has an email (`meta_email`), 62,826 a phone or website bu
 email (`meta_contacts`), 2,936 none of the three (`meta_bare`, the likeliest automatic
 place pages). OSM adds nothing to the national store (it is Overture only).
 
-To ship (operator's approval): merge, then `node import-socials.mjs --overture-manifest
+To refill after a new import: `node import-socials.mjs --overture-manifest
 data/overture/2026-07-22.0/italy-places-bbox.manifest.json --store
-data/istat/2026-01-01/derived/italy-import.sqlite` (about 1.5 min) and the sync, which
-applies migration `0003` to Neon and pushes the links. Their use for prospecting waits on
-the `PRIVACY.md` gate (its own draft PR).
+data/istat/2026-01-01/derived/italy-import.sqlite` (about 25 s on the Mac mini), then the
+sync.
 
-## Facebook deck (branch `daily-deck`, draft PR on top of `social-pages`; not merged)
+## Facebook deck (live 2026-12-22)
 
-`/follow`, the daily follow list (`PROCESS.md` → "Facebook deck"), with migration
-`0004_facebook_deck.sql` (not applied to Neon). Waits for the operator: the privacy gate
-(`privacy-gate`), the social links (`social-pages`), then this; the area is unset, so the
-deck asks for one. Checked on a local copy (PGlite, the national store's copy with its
-links): at 390 px the needs-area state, the deck from Oderzo (TV), a return from
-Facebook recording the follow and showing the next venue, *Annulla*, *Non è la loro*, an
-unfollow card for a follow dated 61 days back, the venue's timeline and Activities; at
-1280 px *Apri tutti* and its confirm screen.
+`/follow`, the daily follow list (`PROCESS.md` → "Facebook deck"; PR #13, migration
+`0004`). The owner starts on Monday 2026-12-28, by hand. He chose to start without the
+privacy gate: the assessment is unsigned, the notice unpublished (draft PR #12 stays
+open), and letters and visits are not covered (`PRIVACY.md`).
+
+- **Area: Venezia (VE), rings of 3 km, 10 a weekday** (owner: a touristic place where
+  nobody knows him; not Oderzo and its surroundings). The first 100 venues are within
+  0.6 km of the centre (Rialto side of San Polo), the first 600 within 3 km, all in
+  the municipality of Venezia and at least 37 km from Oderzo; the first 1,000 reach
+  9.5 km and stay at least 31 km from it.
+- The first 30: all in the old town and with no website of their own (23 with none in the
+  sources, 5 with a rejected candidate, 2 with a directory link). Number 19, *Vinezia
+  Italy*, has an address that isn't Venice's: probably *Non è la loro*.
+- No outcome is recorded yet.
 
 ## Track 2: website verification (on operator request)
 
@@ -231,8 +236,14 @@ about $3 and takes about an hour. The OpenRouter key had $8.91 left of its $25 l
 - Slow crawls usually mean the laptop's Wi-Fi association degraded (rx VHT-MCS 0), not
   the internet line; reconnecting fixes it, and the machine's Wi-Fi watchdog now does
   that automatically (Wi-Fi power saving off did not help; a cable is the real fix).
-- `lib/lib.test.mjs` "get does not load PDF or image bodies…" occasionally fails under
-  a parallel `npm test` (shared `/tmp` cache dir); it passes alone.
+- `lib/lib.test.mjs` "get does not load PDF or image bodies…" fails whenever
+  `/tmp/restaurant-finder-phase-6-cache` is empty or older than a day, and passes on the
+  next run from that cache (seen 2026-12-22: it is not the parallel run). The test's stream
+  is read eagerly by Node, not by our code.
+- The Mac mini (the machine since 2026-12-20) has no Chrome: `npm test` skips the headless
+  test, and crawls run without the browser, unless `CHROME_PATH` points to one (Playwright's,
+  under `~/Library/Caches/ms-playwright/`). The runbook's `iw`, `nmcli` and `setsid`
+  commands are the old laptop's.
 - npm registry calls can hang on this host; the headless renderer uses the installed
   Chrome with no npm dependency.
 
@@ -243,14 +254,35 @@ about $3 and takes about an hour. The OpenRouter key had $8.91 left of its $25 l
 
 ## Next executable task
 
-At the next owner signup, check that choosing a town loads its restaurants once
+After the owner's first day on the deck (2026-12-28), read back its outcomes (read-only):
+venues followed, *Non è la loro*, skipped. *Non è la loro* above 20% of the first 50 means
+the pages aren't good enough (marketing's `context/esperimenti.md`, E06).
+
+Also open: at the next owner signup, check that choosing a town loads its restaurants once
 and typing filters them without more search requests. Both services' deployment
 was approved on 2026-10-20; further CRM features remain the operator's choice.
 
 ## Last verification
 
-2026-12-17 — dependency sweep (lockfiles only, every package within its major; not
-deployed):
+2026-12-22 — social links and Facebook deck to production:
+
+- `npm test`: **323/323** with `CHROME_PATH` set (nothing skipped); `web` typecheck and
+  build clean. The first run hit the `lib/lib.test.mjs` failure under *Operating notes*.
+- Before writing: both local stores pass SQLite's integrity check; the local map and venue
+  details are identical to the online ones (0 of 86,895 details would change); CRM backup
+  taken and compared with the database.
+- Rehearsal on a local PGlite with production's CRM rows: `0003` and `0004`, the sync, then
+  the deck at 390 px (area form, open and return, *Annulla*, *Non è la loro*, *Salta*).
+- Production, in this order: import, sync (which applied `0003` and `0004`), area, merges,
+  deploy. Before → after: venues 156,057 → 156,057, venue details 86,895 → 86,895, pipeline
+  3 → 3, activities 13 → 13, manual reviews 0 → 0, contacts 0 → 0 (pipeline and activity
+  rows identical), social links 0 → 159,880, database 85 → 159 MB. The snapshot has a new
+  name (`265d52bfbd8f`) with the same content: the old name came from an older formula.
+- Live, signed out: `/signin` 200, `/follow` redirects to it, `/api/crm/deck` 401. The deck
+  signed in on production is the owner's to see first.
+
+2026-12-17 — dependency sweep (lockfiles only, every package within its major;
+deployed the same day, `e69434a`):
 
 - `web/`: `npm audit` 1 critical / 2 high / 1 moderate → **0** (`next` 16.3.6 →
   16.5.2, `sharp` 0.35.6, `source-map-js` 1.3.0, `semver` 7.8.6; also `postgres`
@@ -260,29 +292,13 @@ deployed):
   under *Operating notes*, 303/304; it passed alone and on the rerun).
 - `cd web && npm run typecheck`: clean; `npm run build` (no `.env.local`): passes.
 - Both lockfiles pass `npx npm@10.9.9 ci --dry-run`.
-- Merging `main` does not deploy: the Vercel project's Ignored Build Step
-  (`[ "$VERCEL_ENV" != "production" ]`) cancels Git builds, production included.
-  Production is still the CLI deployment of `e514c80` (2026-11-16).
 - No production database access, sync, manual review, paid extraction or model call.
-
-2026-12-11, branch `daily-deck` (on `social-pages`):
-
-- `npm test`: **322/322** (10 new in `lib/facebook-deck.test.mjs`). `cd web && npm run
-  typecheck`: clean. Local copy: `sync-online.mjs --no-reviews --no-details --no-backup
-  --db <copy>` to a scratch PGlite applied `0001`–`0004`; browser check as above. No
-  Neon, Vercel or production access.
-
-2026-12-11, branch `social-pages`:
-
-- `npm test`: **312/312**. `cd web && npm run typecheck`: clean.
-- `node import-socials.mjs --dry-run` on the national store; the real run on a copy
-  (`written` 159,881 per source record); `sync-online.mjs --no-reviews --no-details
-  --no-backup` against a local PGlite: migrations `0001`–`0003` applied, 159,880 links
-  pushed. No Neon, Vercel or production access.
 
 ## Blockers
 
-- Real outreach: the `PRIVACY.md` prospecting items are not cleared.
-- The existing local Chrome/CDP test times out on unchanged code; investigate before
+- Letters and visits: the `PRIVACY.md` prospecting items are not done (assessment unsigned,
+  notice unpublished). The Facebook follow line runs without them by the owner's choice.
+- The local Chrome/CDP test timed out on the old laptop on unchanged code; on the Mac mini
+  it passes with `CHROME_PATH` set (2026-12-22). Check a small crawl before
   relying on a further website-review batch. Each batch still needs operator approval
   and a cap within the key's remaining limit.
