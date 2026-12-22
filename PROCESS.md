@@ -96,8 +96,9 @@ the bridge URL and token set here (in production still under their `POMOVI_*` na
 **Before real outreach:** the operator clears the items under "Second purpose, B2B
 prospecting" in `PRIVACY.md` (sign the legitimate-interests assessment, add the purpose
 to the public notice, record Vercel and Neon as processors) and follows its channel
-rules. The Vercel project moves from Hobby (non-commercial use only) to Pro when the app
-is first used to contact a venue.
+rules. This still holds for letters and visits. The Facebook follow line is the one
+exception, by the owner's choice of 2026-12-22 ("Facebook deck" below). The Vercel
+project is on Pro since 2026-11-14 (team `trelua`), as contacting venues requires.
 
 **Steps.**
 
@@ -141,9 +142,38 @@ Overture's `websites`, and, in town scans, OSM's `contact:facebook` and
 `page_hint` from the data alone (no request to Facebook); the store keeps them in
 `venue_socials`, per source record. New imports keep them; `import-socials.mjs` fills a
 store imported before (joined by Overture id). `sync-online.mjs` pushes them to Neon's
-`venue_socials` (migration `0003`), one row per venue and address. The prospecting use
-of these links is held by `PRIVACY.md` like the rest of the second purpose; the daily
-follow list that uses them is not built.
+`venue_socials` (migration `0003`), one row per venue and address. They feed the Facebook
+deck below.
+
+### Facebook deck (2026-12-11)
+
+The daily follow list that uses those links (marketing plan, step 5b; the owner's rules
+of 2026-12-11), at `/follow` in the online app. The owner chose on 2026-12-22 to start it without the
+privacy gate (`PRIVACY.md` → "The Facebook follow line": assessment unsigned, notice
+unpublished; letters and visits not covered). Meta offers no way to follow a page from
+another site (tested by the owner: the Page Plugin's *Segui* opens Facebook), so it is a
+deck: one venue at a time, a big button that opens its page in the Facebook app, and on
+coming back the venue is recorded as followed and the next one is ready. *Annulla*,
+*Non è la loro o è ferma* and *Salta* stay one tap away. On a computer, *Apri tutti*
+opens the day's pages as tabs, then one screen confirms them with exceptions.
+
+- **Order** (`lib/facebook-deck.mjs`): unfollows due first (*Smetti di seguire*, 60 days
+  after the follow; at once for a venue marked do not contact while followed), then new
+  follows: from the area (a municipality and a radius, the deck's setting; until set the
+  deck says it needs one), measured from the middle of the town's venues, not of its
+  bounding box (for Venezia that is open lagoon), ring by ring outward, venues with no website of their own
+  first within each ring. Never a venue marked do not contact, never a customer (stage
+  won, or active in Pomami), never one with a Facebook outcome already: an unfollowed
+  venue is never followed again, nor one marked *Non è la loro*.
+- **Limits**: *Tieni* keeps a follow past 60 days; customers are never unfollowed. No
+  new follow once 1,000 are active. Pace: 10 follows and 10 unfollows a weekday to start
+  (the setting), none at the weekend.
+- **Records**: each outcome is an activity on the venue (`pipeline_events`, kind
+  `facebook`, with `outcome`, the Italian day, and the pages followed as its note), in
+  the venue's timeline and in Activities. A follow is not a sales stage: the venue does
+  not enter the pipeline, so migration `0004` drops the activity's foreign key to
+  `pipeline`. Settings live in `deck_settings`. A Facebook outcome does not extend a
+  contact's retention period.
 
 ### CRM views (step 8)
 

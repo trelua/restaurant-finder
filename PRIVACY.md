@@ -48,6 +48,14 @@ rules to respect: no unsolicited marketing email or automated calls without cons
 Registro pubblico delle opposizioni before any marketing phone call; honour every
 objection by setting the venue to **Do not contact**, which blocks further entries.
 
+**The Facebook follow line (owner's decision 2026-12-22).** The owner, who decides for the
+controller, chose to start the daily follow list (`PROCESS.md` → "Facebook deck") without
+this gate: "Non serve la privacy non siamo esagerati ora." As of that date the
+legitimate-interests assessment is **unsigned** and the prospecting notice **unpublished**;
+their drafts stay in the open draft PR #12. The decision covers the follow line only
+(following, liking and unfollowing venues' pages by hand). Letters, visits and venue
+contacts are not covered by it and still wait for the items above.
+
 **Venue contacts (operator decision 2026-09-28; part of the second purpose, not yet
 cleared).** The CRM keeps the people the operator deals with at a venue (owner,
 manager, chef, staff). These are named individuals, so the same clearance applies, and
@@ -89,7 +97,8 @@ is not automatically outside GDPR.
 | Online copy for the CRM | The map snapshot, per-venue review details (candidates, attestations, crawl assessments, LLM reason and quotes, source record IDs) | `sync-online.mjs` from the national store | Neon Postgres (EU, Frankfurt), the app on Vercel (`fra1`); replaced on each sync, last two snapshots kept |
 | Sales pipeline | Stage, next action and date, lost reason, contacts made (visit, card, letter, call, email, note) with free-text notes and the contact involved, the operator's email as author, Pomami signup/demo IDs and status | Operator, in the online app; Pomami's bridge and authenticated self-signup notifications | Neon; copied to `data/online-backups/` on the laptop at every sync (last 30 kept). Notes must not record private details about named people; a person's details belong in their contact record |
 | Venue contacts | Name, role at the venue, business phone and email, preferred channel, source of the details, short business notes, author and times | The person (in person, card, call) or the venue's own website, entered by the operator in the online app | Neon `contacts`; copied to `data/online-backups/` at every sync (last 30 kept); deleted on request or at the end of the retention period below |
-| Venue social links | The venue's Facebook page and Instagram account address, the source and a `page_hint` (whose page it seems to be, from the data alone). Business pages only: a personal profile is not a venue's page and is not kept on purpose | Overture Places (`socials`, `websites`), OSM `contact:facebook`/`contact:instagram` | `venue_socials` in the national store; Neon `venue_socials`, replaced at each sync. Used for prospecting only once the second purpose is cleared |
+| Venue social links | The venue's Facebook page and Instagram account address, the source and a `page_hint` (whose page it seems to be, from the data alone). Business pages only: a personal profile is not a venue's page and is not kept on purpose | Overture Places (`socials`, `websites`), OSM `contact:facebook`/`contact:instagram` | `venue_socials` in the national store; Neon `venue_socials`, replaced at each sync. Used by the Facebook follow line, started by the owner's choice (see "Second purpose") |
+| Facebook deck outcomes | Per venue: followed, unfollowed, kept, skipped, or "not theirs" on Facebook as Pomami, the day, the pages' addresses, the operator's email; the deck's area and pace | Operator, in the online app (`/follow`) | Neon `pipeline_events` (kind `facebook`) and `deck_settings`; copied to `data/online-backups/` at every sync. About the business's page, never a person. Started by the owner's choice (see "Second purpose") |
 | Saved table views | View name and filter/sort settings, author | Operator, in the online app | Neon `saved_views` |
 | Online manual review decisions | As "Manual review decisions", plus the signed-in email | Operator, in the online app | Neon `manual_reviews`, applied to the national store by `sync-online.mjs` |
 
