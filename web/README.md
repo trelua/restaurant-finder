@@ -69,8 +69,6 @@ decisions made against the local database never reach the real national store.
 
 Neon's free plan: 0.5 GB (the app uses about 90 MB) and 6 hours of point-in-time
 restore, which is why every sync also backs up the CRM tables to `data/online-backups/`.
-Hobby is for non-commercial use: move the project to Pro when the app is first used
-to contact a venue.
 
 ## Pomami bridge
 
