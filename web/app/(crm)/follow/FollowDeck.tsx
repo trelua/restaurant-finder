@@ -29,8 +29,8 @@ type Pending = { card: Card; mode: Mode; opened: string[] };
 
 const DONE: Record<Mode, string> = { follow: "followed", unfollow: "unfollowed" };
 const DONE_TEXT: Record<string, string> = {
-  followed: "Seguita", unfollowed: "Smesso di seguire", not_theirs: "Non è la loro o è ferma", skipped: "Saltata",
-  kept: "Tenuta",
+  followed: "Seguita", unfollowed: "Smesso di seguire", not_theirs: "Non è la loro", inactive: "Pagina ferma",
+  skipped: "Saltata", kept: "Tenuta",
 };
 
 export function FollowDeck() {
@@ -196,7 +196,8 @@ export function FollowDeck() {
             <div className="deck-alt">
               <button className="btn" disabled={busy} onClick={() => change("undo")}>Annulla</button>
               {last.mode === "follow" ? <>
-                {last.outcome !== "not_theirs" ? <button className="btn" disabled={busy} onClick={() => change("not_theirs")}>Non è la loro o è ferma</button> : null}
+                {last.outcome !== "inactive" ? <button className="btn" disabled={busy} onClick={() => change("inactive")}>Pagina ferma</button> : null}
+                {last.outcome !== "not_theirs" ? <button className="btn" disabled={busy} onClick={() => change("not_theirs")}>Non è la loro</button> : null}
                 {last.outcome !== "skipped" ? <button className="btn" disabled={busy} onClick={() => change("skipped")}>Salta</button> : null}
               </> : <>
                 {last.outcome !== "kept" ? <button className="btn" disabled={busy} onClick={() => change("kept")}>Tieni</button> : null}
@@ -218,7 +219,7 @@ export function FollowDeck() {
                   <select className="select" value={row.outcome} aria-label={`Esito per ${row.card.name}`}
                     onChange={(e) => setBatch(batch.map((r, j) => (j === k ? { ...r, outcome: e.target.value } : r)))}>
                     <option value={DONE[row.mode]}>Fatto</option>
-                    {row.mode === "follow" ? <option value="not_theirs">Non è la loro o è ferma</option> : <option value="kept">Tieni</option>}
+                    {row.mode === "follow" ? <><option value="inactive">Pagina ferma</option><option value="not_theirs">Non è la loro</option></> : <option value="kept">Tieni</option>}
                     <option value="skipped">Salta</option>
                   </select>
                 </li>
@@ -277,8 +278,11 @@ function CardView({ card, mode, pending, busy, onOpen, onFinish, onOutcome, left
         <a className="deck-open" href={card.facebook} target="_blank" rel="noopener noreferrer"
           onClick={() => onOpen(card, mode, "facebook")}>
           {mode === "follow" ? "Apri su Facebook" : "Apri e smetti di seguire"}</a>
-      ) : <p className="banner">Nessuna pagina Facebook registrata.</p>}
-      {card.instagram && !facebookDone ? (
+      ) : card.instagram ? (
+        <a className="deck-open instagram" href={card.instagram} target="_blank" rel="noopener noreferrer"
+          onClick={() => onOpen(card, mode, "instagram")}>{mode === "follow" ? "Apri su Instagram" : "Apri e smetti di seguire"}</a>
+      ) : <p className="banner">Nessuna pagina registrata.</p>}
+      {card.facebook && card.instagram && !facebookDone ? (
         <p className="note">Ha anche Instagram: <a href={card.instagram} target="_blank" rel="noopener noreferrer">{card.instagram.replace("https://www.", "")}</a> (te lo propongo al ritorno).</p>
       ) : null}
       <p className="note">{mode === "follow"
@@ -286,7 +290,8 @@ function CardView({ card, mode, pending, busy, onOpen, onFinish, onOutcome, left
         : "Smetti di seguire come Pomami, poi torna qui: la segno come fatta."}</p>
       <div className="deck-alt">
         {mode === "follow"
-          ? <button className="btn" disabled={busy} onClick={() => onOutcome("not_theirs")}>Non è la loro o è ferma</button>
+          ? <><button className="btn" disabled={busy} onClick={() => onOutcome("inactive")}>Pagina ferma</button>
+            <button className="btn" disabled={busy} onClick={() => onOutcome("not_theirs")}>Non è la loro</button></>
           : <button className="btn" disabled={busy} onClick={() => onOutcome("kept")}>Tieni</button>}
         <button className="btn" disabled={busy} onClick={() => onOutcome("skipped")}>Salta</button>
       </div>

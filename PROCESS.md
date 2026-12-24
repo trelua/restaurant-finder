@@ -154,20 +154,38 @@ unpublished; letters and visits not covered). Meta offers no way to follow a pag
 another site (tested by the owner: the Page Plugin's *Segui* opens Facebook), so it is a
 deck: one venue at a time, a big button that opens its page in the Facebook app, and on
 coming back the venue is recorded as followed and the next one is ready. *Annulla*,
-*Non è la loro o è ferma* and *Salta* stay one tap away. On a computer, *Apri tutti*
+*Pagina ferma*, *Non è la loro* and *Salta* stay one tap away. On a computer, *Apri tutti*
 opens the day's pages as tabs, then one screen confirms them with exceptions.
 
 - **Order** (`lib/facebook-deck.mjs`): unfollows due first (*Smetti di seguire*, 60 days
   after the follow; at once for a venue marked do not contact while followed), then new
   follows: from the area (a municipality and a radius, the deck's setting; until set the
   deck says it needs one), measured from the middle of the town's venues, not of its
-  bounding box (for Venezia that is open lagoon), ring by ring outward, venues with no website of their own
-  first within each ring. Never a venue marked do not contact, never a customer (stage
+  bounding box (for Venezia that is open lagoon), ring by ring outward. Within a ring, the pages
+  likeliest to be alive first (next point), and in each group venues with no website of
+  their own first. Never a venue marked do not contact, never a customer (stage
   won, or active in Pomami), never one with a Facebook outcome already: an unfollowed
-  venue is never followed again, nor one marked *Non è la loro*.
+  venue is never followed again, nor one marked *Non è la loro* or *Pagina ferma*. Only a
+  skipped one returns, first on the next weekday.
+- **Only pages alive in the last two years** (owner, 2026-12-24: whoever has published
+  nothing since is not worth following). Instagram's official API gives the date of an
+  account's last post: `find-instagram.mjs` asks it, `venue_instagram` keeps it, and an
+  account silent for two years is not offered. For Facebook no permitted source gives the
+  date (Meta's own page preview shows the name and *Segui la Pagina*, nothing else), so
+  the owner sees it on the page and taps *Pagina ferma*. The order lowers how often: seen
+  active on Instagram, then a Facebook page with an email or a chosen name (`page_hint`
+  `named` or `meta_email`), then the rest. A venue with only an Instagram is offered too.
+- **Finding the Instagram accounts** (`find-instagram.mjs --town Venezia --province VE
+  --radius 3`): reads the home page of each venue's own website around the town, keeps the
+  account it links if it is the venue's (`lib/instagram-accounts.mjs`), then asks Business
+  Discovery as Pomami's account. Nothing is read from Instagram's or Facebook's pages. It
+  shares the hourly limit of the Meta app that publishes Pomami's posts, so it stops at
+  half and is run again an hour later. Run it for a new area, and every few months.
 - **Limits**: *Tieni* keeps a follow past 60 days; customers are never unfollowed. No
   new follow once 1,000 are active. Pace: 10 follows and 10 unfollows a weekday to start
-  (the setting), none at the weekend.
+  (the setting), none at the weekend. In Segui he can ask for ten more at a time, any
+  day, up to 30 a day in all: many follows in a row from a young page is what Facebook
+  takes for automation (`DAY_MAX`, a judgement, not a number Meta publishes).
 - **Records**: each outcome is an activity on the venue (`pipeline_events`, kind
   `facebook`, with `outcome`, the Italian day, and the pages followed as its note), in
   the venue's timeline and in Activities. A follow is not a sales stage: the venue does
@@ -183,16 +201,23 @@ is time, "estremamente veloce e semplice": tap, open, follow, come back, do the 
 ones, close. At `/segui` on the same site, installed with its own icon.
 
 - **One screen, one big button** (`web/public/segui/index.html`, one static file with no
-  framework). Coming back from Facebook records the venue and shows the next one under the
-  same thumb; *Annulla*, *Non è la loro* (or *Tieni*) and *Salta* are the only others. The
-  day ends with *Fatto per oggi*.
+  framework). Coming back from Facebook, the screen is about **the page just seen**: *Sì,
+  avanti* records it and opens the next page in the same tap; *Pagina ferma* and *Non è la
+  loro* are beside it. A venue on both goes to Instagram before the next one. *Salta per
+  oggi* is there only before a page is opened. The first version recorded the follow by
+  itself on return and showed the next venue: on the first day (2026-12-24) three *Salta*
+  probably meant for the page just seen fell on the next venue. Never put a button about
+  one venue under the name of another.
+- **Going back.** *Cambia* reopens the last venue; the count at the top, or *Rivedi quelli
+  di oggi* at the end, opens the day's list, where any venue can be reopened and corrected.
+  The day ends with *Fatto per oggi* and *Altri 10*.
 - **Fast by construction.** The page opens from the phone's own copy (`segui-sw.js`), the
   list from the last read; an outcome is kept on the phone and sent behind, so a slow or
   missing network never stops him, and iOS closing the app while he is in Facebook loses
   nothing. The server never loads the map snapshot to open the app or record an outcome:
   only building a day's list does, and the notification has normally done it already.
 - **The day's list is fixed** once built (`deck_days`): a skipped venue brings no
-  replacement, so ten means ten. A changed area or pace rebuilds it. Who is offered, the
+  replacement, so ten means ten; only *Altri 10* adds to it. A changed area or pace rebuilds it. Who is offered, the
   60 days, the pace and the ceiling stay the deck's rules (`lib/facebook-deck.mjs`), and
   both pages write the same activities.
 - **The notification**, once a weekday from the hour he picks in the app (10:00 to start),

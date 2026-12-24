@@ -1,7 +1,7 @@
 // Segui's service worker (public/segui/index.html registers it with scope /segui; it is
 // at the root because a worker cannot control a page above its own folder). Two jobs:
 // the app opens from the phone's own copy, and the day's notification is shown.
-const CACHE = "segui-v1";
+const CACHE = "segui-v2";
 const PAGE = "/segui";
 
 async function refresh() {
@@ -21,9 +21,16 @@ self.addEventListener("activate", (event) => event.waitUntil((async () => {
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.mode !== "navigate" || url.origin !== self.location.origin || url.pathname !== PAGE) return;
-  const fresh = refresh();
-  event.waitUntil(fresh.catch(() => undefined));
-  event.respondWith(caches.match(PAGE).then((copy) => copy ?? fresh));
+  const copy = caches.match(PAGE);
+  const old = copy.then((page) => page?.clone().text());
+  const fresh = copy.then(refresh);
+  event.waitUntil((async () => {
+    const before = await old;
+    const now = await (await fresh).clone().text();
+    if (before === undefined || before === now) return;
+    for (const client of await self.clients.matchAll({ type: "window" })) client.postMessage("new-page");
+  })().catch(() => undefined));
+  event.respondWith(copy.then((page) => page ?? fresh));
 });
 
 self.addEventListener("push", (event) => {
