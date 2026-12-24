@@ -282,6 +282,11 @@ was approved on 2026-10-20; further CRM features remain the operator's choice.
 - The push message decrypts with a phone's keys, and the service worker shows it (Chromium).
 - Production build, signed out: the page and its files 200; the data, the outcomes and the
   hourly call 401 without their credential.
+- Production (PR #17): `0005` applied before the merge, after a CRM backup; pipeline 3,
+  activities 13, contacts 0, reviews 0, the same before and after. Live from outside, the
+  same answers as above. The hourly call run once with a stand-in phone whose address
+  answers 404: in 3 s it built the day's ten, tried to send, and forgot that phone. Signed
+  in on production is the owner's to see first.
 
 2026-12-22 — social links and Facebook deck to production:
 
