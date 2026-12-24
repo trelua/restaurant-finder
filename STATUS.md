@@ -1,6 +1,6 @@
 # Execution status
 
-Updated: 2026-12-24 (Segui, the follow app; map counts unchanged)
+Updated: 2026-12-24 (Segui, second round; map counts unchanged)
 Branch: `main`
 
 ## Current counts
@@ -182,14 +182,24 @@ open), and letters and visits are not covered (`PRIVACY.md`).
 - The first 30: all in the old town and with no website of their own (23 with none in the
   sources, 5 with a rejected candidate, 2 with a directory link). Number 19, *Vinezia
   Italy*, has an address that isn't Venice's: probably *Non è la loro*.
-- No outcome is recorded yet.
+- First day, 2026-12-24 (he started early): 7 followed, 3 skipped. The three *Salta* came
+  1-2 s after the automatic record of the venue before, so they were probably meant for
+  *Pizza 2000*, *Osteria Mocenigo* and *CaVe Caffe* (pages he saw were stale), still
+  recorded as followed. Nothing was altered: he was asked to correct them in the app.
+  *Da Fiore*, *Brillo Parlante* and *Al Cafetier* return on Monday 2026-12-28.
 
 **Segui** (2026-12-24, `PROCESS.md` → "Segui, the follow app"): the same list as an iPhone
 app of its own, <https://restaurants.trelua.com/segui>, with a notification at 10:00 on
-weekdays; first one due Monday 2026-12-28 (25 December is a holiday). Migration `0005`.
-Left to see on his phone, not testable off it: that the Facebook app opens from the
-Home Screen app (the app asks him, and has a second way), and that the notification arrives
-(turning it on sends a trial one).
+weekdays; the next one is due Monday 2026-12-28. Migration `0005`. He confirmed on his
+phone that the notification arrives and that the Facebook app opens. Second round the same
+day, from his feedback (migration `0006`): the screen asks about the page just seen, any
+venue can be reopened, *Pagina ferma*, Instagram, *Altri 10* up to 30 a day.
+
+**Instagram accounts** (`venue_instagram`, Venice within 3 km): 381 venues with a website,
+267 read, 134 accounts, 5 left out as too big; of the 129 kept, 108 posted in the last two
+years, 14 did not (never offered), 7 not known. Before, the sources gave 4 for the same
+698 venues. Two runs in a row used up the Meta app's hourly limit; the script now stops
+at half (written after that run, so its stop has not been seen working yet).
 
 ## Track 2: website verification (on operator request)
 
@@ -261,8 +271,8 @@ about $3 and takes about an hour. The OpenRouter key had $8.91 left of its $25 l
 
 ## Next executable task
 
-After the owner's first day on the deck (2026-12-28), read back its outcomes (read-only):
-venues followed, *Non è la loro*, skipped. *Non è la loro* above 20% of the first 50 means
+Once 50 venues have an outcome, read them back (read-only): followed, *Non è la loro*,
+*Pagina ferma*, skipped. *Non è la loro* above 20% of the first 50 means
 the pages aren't good enough (marketing's `context/esperimenti.md`, E06).
 
 Also open: at the next owner signup, check that choosing a town loads its restaurants once
@@ -270,6 +280,18 @@ and typing filters them without more search requests. Both services' deployment
 was approved on 2026-10-20; further CRM features remain the operator's choice.
 
 ## Last verification
+
+2026-12-24 — Segui, second round (PR #19):
+
+- `npm test`: 337, 0 failed; `web` typecheck and build clean.
+- The whole flow at iPhone size on a local copy of the real venues, in WebKit and Chromium:
+  the question on the page just seen, a reload while away, Instagram after Facebook and
+  alone, *Pagina ferma*, *Non è la loro*, *Cambia*, the list, a skip and back to it, no
+  network, *Altri 10* to the 30 limit. `/follow` with an Instagram-only venue.
+- Production: `0006` applied before the merge, after a CRM backup; pipeline 3, activities
+  23, contacts 0, the same before and after. From outside, the page and worker are the
+  merged ones, and data answers 401 signed out. Read-only on production: the next ten all
+  posted on Instagram in 2026, and Monday's list starts with the three skipped.
 
 2026-12-24 — Segui, the follow app:
 
