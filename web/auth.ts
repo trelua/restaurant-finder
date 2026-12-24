@@ -7,7 +7,10 @@ import { isAllowed } from "@/lib/access";
 // administration.
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [Google],
-  session: { strategy: "jwt" },
+  // A year, not Auth.js's 30 days: Segui (public/segui/) is a daily tool on the owner's
+  // phone, and a sign-in in the way is a day not done. Access still ends at once when an
+  // address leaves AUTH_OWNER_EMAILS, which every data route checks.
+  session: { strategy: "jwt", maxAge: 365 * 24 * 3600 },
   pages: { signIn: "/signin", error: "/signin" },
   debug: process.env.AUTH_DEBUG === "1",
   callbacks: {

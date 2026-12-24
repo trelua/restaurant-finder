@@ -1,0 +1,17 @@
+{
+  "id": "/segui",
+  "name": "Segui",
+  "short_name": "Segui",
+  "description": "I ristoranti di oggi da seguire come Pomami",
+  "lang": "it",
+  "start_url": "/segui",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fbf4ea",
+  "theme_color": "#fbf4ea",
+  "icons": [
+    { "src": "/segui/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/segui/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/segui/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="format-detection" content="telephone=no">
+<title>Segui</title>
+<link rel="manifest" href="/segui/manifest.webmanifest">
+<link rel="icon" href="/segui/icon-192.png">
+<link rel="apple-touch-icon" href="/segui/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Segui">
+<meta name="theme-color" content="#fbf4ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1613" media="(prefers-color-scheme: dark)">
+<!--
+  Segui (PROCESS.md → "Segui, the follow app"): the day's restaurant pages, one at a time.
+  Tap, follow in the Facebook app, come back: the venue is recorded and the next one is
+  ready under the same thumb. One file, no framework, so it opens at once; the list and
+  every outcome are kept on the phone first and sent behind (the queue below).
+-->
+<style>
+  :root { color-scheme: light dark; --bg: #fbf4ea; --ink: #2a1c16; --soft: #7a665b; --line: #e6d8c8; --card: #fff;
+    --go: #c0341d; --go-ink: #fff; --ok: #2f6b33; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #1b1613; --ink: #f6ebe0; --soft: #b39f92; --line: #3a302a;
+    --card: #28201c; --go: #d9472d; --ok: #8cc98f; } }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 17px/1.4 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+    overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+  #app { height: 100dvh; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column;
+    padding: calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 16px); }
+  header { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+  .steps { flex: 1; display: flex; gap: 4px; }
+  .steps i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+  .steps i.done { background: var(--ok); }
+  .steps i.off { background: var(--soft); opacity: .55; }
+  .steps i.now { background: var(--go); }
+  .count { font-variant-numeric: tabular-nums; color: var(--soft); font-size: 15px; }
+  .gear { width: 44px; height: 44px; margin-right: -12px; display: grid; place-items: center; color: var(--soft); }
+  main { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+  h1 { font-size: 34px; line-height: 1.12; letter-spacing: -.02em; margin: 8px 0; overflow-wrap: anywhere; text-wrap: balance; }
+  p { margin: 6px 0; }
+  .soft { color: var(--soft); }
+  .kind { font-weight: 650; color: var(--go); }
+  .big { font-size: 60px; line-height: 1; color: var(--ok); margin-bottom: 12px; }
+  footer { display: flex; flex-direction: column; gap: 10px; }
+  button, .go { font: inherit; color: inherit; border: 0; background: none; border-radius: 16px; min-height: 48px; padding: 0 16px;
+    cursor: pointer; text-decoration: none; touch-action: manipulation; }
+  .go { display: grid; place-items: center; width: 100%; min-height: 92px; border-radius: 24px; background: var(--go);
+    color: var(--go-ink); font-size: 23px; font-weight: 700; }
+  .go:active { filter: brightness(.9); transform: scale(.985); }
+  .go.mid { min-height: 60px; font-size: 19px; border-radius: 18px; }
+  .plain { background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; }
+  .last { display: flex; align-items: center; gap: 8px; min-height: 48px; font-size: 15px; color: var(--soft); }
+  .last span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .last b { color: var(--ok); }
+  .last button { color: var(--ink); font-weight: 650; text-decoration: underline; padding: 0 4px; }
+  .note { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; font-size: 15px; }
+  .note button, .note .go { margin-top: 8px; width: 100%; }
+  ol { text-align: left; margin: 14px auto; padding-left: 22px; }
+  li { margin: 10px 0; }
+  dialog { width: min(440px, calc(100vw - 24px)); border: 1px solid var(--line); border-radius: 22px; background: var(--bg); color: var(--ink);
+    padding: 18px; }
+  dialog::backdrop { background: rgb(0 0 0 / .45); }
+  dialog h2 { margin: 0 0 10px; font-size: 20px; }
+  dialog label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; }
+  dialog button { width: 100%; margin-top: 8px; }
+  select { font: inherit; font-size: 17px; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    min-height: 44px; padding: 0 12px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="settings"></dialog>
+<script>
+"use strict";
+const $app = document.getElementById("app");
+const $settings = document.getElementById("settings");
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const INSTALLED = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+// Away for less than this, he did not follow anyone (a cancelled tap, a glance at a notification).
+const AWAY_MS = 2500;
+
+// Kept on the phone, so iOS may close the app while he is in Facebook and lose nothing:
+//   data     the day's list as last read
+//   queue    outcomes not yet confirmed by the server, oldest first
+//   pending  the page opened and not yet back from: { id, stage, at, left }
+//   last     the last venue done, for Annulla
+//   insta    the venue whose Facebook is done and whose Instagram is next
+//   links    how links open: { mode: "web" | "app", sure }
+const store = {
+  get(key, fallback) { try { return JSON.parse(localStorage.getItem("segui." + key)) ?? fallback; } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem("segui." + key, JSON.stringify(value)); } catch { /* full or blocked: memory only */ } },
+};
+let data = store.get("data", null);
+let queue = store.get("queue", []);
+let pending = store.get("pending", null);
+let last = store.get("last", null);
+let insta = store.get("insta", null);
+let links = store.get("links", { mode: "web", sure: false });
+let asking = false;      // "did the Facebook app open?", once per phone
+let signedOut = false;
+let offline = false;
+let message = "";
+let pushState = "unknown"; // on | off | denied | none
+let browserAnyway = false;
+let changes = 0;
+
+function save(key, value) { store.set(key, value); }
+const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+const esc = (text) => String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const current = () => data?.day === today() ? data.cards.find((card) => !card.outcome) ?? null : null;
+const card = (id) => data?.cards.find((c) => c.venue_id === id) ?? null;
+
+class SignedOut extends Error {}
+class Refused extends Error {}
+async function api(path, body) {
+  const response = await fetch("/api/segui/" + path, body === undefined ? { cache: "no-store" }
+    : { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (response.status === 401) throw new SignedOut();
+  const answer = await response.json().catch(() => ({}));
+  if (response.status === 400) throw new Refused(answer.error || "rifiutato");
+  if (!response.ok) throw new Error(answer.error || "HTTP " + response.status);
+  return answer;
+}
+
+// ---- The list and the queue -------------------------------------------------------
+
+let flushing = null;
+function flush() {
+  flushing ??= (async () => {
+    try {
+      while (queue.length) {
+        const { venue_id, outcome, instagram, name } = queue[0];
+        try {
+          await api("outcome", { venue_id, outcome, instagram });
+        } catch (error) {
+          if (!(error instanceof Refused)) throw error;
+          message = `${name}: non registrato (${error.message}).`;
+        }
+        queue.shift();
+        save("queue", queue);
+      }
+      offline = false;
+      signedOut = false;
+    } catch (error) {
+      if (error instanceof SignedOut) signedOut = true; else offline = true;
+    }
+  })().finally(() => { flushing = null; });
+  return flushing;
+}
+
+let loadedAt = 0;
+async function load() {
+  await flush();
+  if (signedOut || queue.length) return render();
+  const before = changes;
+  try {
+    const fresh = await api("day");
+    // An outcome given while the answer was on its way is newer than the answer.
+    if (before !== changes) return load();
+    data = fresh;
+    save("data", data);
+    loadedAt = Date.now();
+    offline = false;
+  } catch (error) {
+    if (error instanceof SignedOut) signedOut = true; else offline = true;
+  }
+  render();
+}
+
+function setOutcome(venue, outcome, extra = {}) {
+  venue.outcome = outcome;
+  changes++;
+  queue.push({ venue_id: venue.venue_id, name: venue.name, outcome, ...extra });
+  last = outcome ? { id: venue.venue_id, day: data.day } : null;
+  insta = null;
+  save("data", data); save("queue", queue); save("last", last); save("insta", insta);
+  render();
+  flush().then(render);
+}
+
+// ---- Opening a page, and coming back ------------------------------------------------
+
+// "web": the ordinary address. iOS hands facebook.com and instagram.com to their apps
+// when they are installed (both list every page in their apple-app-site-association).
+// "app": the apps' own schemes, for a phone where a Home Screen app keeps it to itself.
+function address(url) {
+  if (links.mode === "web" || !IOS) return url;
+  const path = new URL(url).pathname.replace(/^\/|\/$/g, "");
+  if (url.includes("instagram.com")) return "instagram://user?username=" + encodeURIComponent(path);
+  return /^\d+$/.test(path) ? "fb://profile/" + path : "fb://facewebmodal/f?href=" + encodeURIComponent(url);
+}
+
+function opened(venue, stage) {
+  pending = { id: venue.venue_id, stage, at: Date.now(), left: null };
+  save("pending", pending);
+  // Drawn after the tap has been handed to iOS, never under it.
+  setTimeout(render, 600);
+}
+function away() {
+  if (!pending || pending.left) return;
+  pending.left = Date.now();
+  save("pending", pending);
+}
+function back() {
+  if (!pending?.left || asking) return;
+  if (Date.now() - pending.left < AWAY_MS) {
+    pending.left = null;
+    save("pending", pending);
+    return;
+  }
+  if (IOS && !links.sure) { asking = true; return render(); }
+  finish();
+}
+// The page he came back from (or says he did) is done; its Instagram may be next.
+function finish() {
+  const venue = card(pending?.id);
+  const stage = pending?.stage;
+  pending = null;
+  save("pending", null);
+  if (!venue || venue.outcome) return render();
+  if (stage === "facebook" && venue.instagram) {
+    insta = venue.venue_id;
+    save("insta", insta);
+    return render();
+  }
+  setOutcome(venue, venue.mode === "follow" ? "followed" : "unfollowed");
+}
+function appOpened(yes) {
+  asking = false;
+  links = yes ? { ...links, sure: true } : { mode: links.mode === "web" ? "app" : "web", sure: false };
+  save("links", links);
+  if (yes) return finish();
+  pending = null;
+  save("pending", null);
+  message = "Riprova: ora la apro in un altro modo.";
+  render();
+}
+
+function visible() {
+  back();
+  if (data?.day !== today() || Date.now() - loadedAt > 5 * 60_000 || queue.length) load();
+}
+document.addEventListener("visibilitychange", () => (document.visibilityState === "hidden" ? away() : visible()));
+addEventListener("pagehide", away);
+addEventListener("blur", away);
+addEventListener("focus", back);
+addEventListener("pageshow", back);
+addEventListener("online", () => load());
+
+// ---- The notification ----------------------------------------------------------------
+
+const bytes = (key) => Uint8Array.from(atob(key.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+async function worker() {
+  if (!("serviceWorker" in navigator)) return null;
+  await navigator.serviceWorker.register("/segui-sw.js", { scope: "/segui" });
+  return navigator.serviceWorker.ready;
+}
+// Asks only when told to (iOS wants a tap); otherwise it just keeps the server's copy of
+// this phone's subscription current.
+async function push(ask) {
+  const registration = await worker();
+  if (!registration?.pushManager || !("Notification" in window)) { pushState = "none"; return; }
+  const permission = ask ? await Notification.requestPermission() : Notification.permission;
+  if (permission !== "granted") { pushState = permission === "denied" ? "denied" : "off"; return; }
+  if (!data?.push_key) { pushState = "off"; return; }
+  let subscription = await registration.pushManager.getSubscription();
+  const key = store.get("pushKey", "");
+  if (subscription && key !== data.push_key) { await subscription.unsubscribe(); subscription = null; }
+  subscription ??= await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(data.push_key) });
+  await api("subscribe", subscription.toJSON());
+  save("pushKey", data.push_key);
+  pushState = "on";
+}
+async function turnOn() {
+  try {
+    await push(true);
+    if (pushState === "on") await api("test", {});
+    if (pushState === "denied") message = "Le notifiche sono bloccate: Impostazioni → Notifiche → Segui.";
+  } catch (error) {
+    message = "Notifiche non attivate: " + error.message;
+  }
+  render();
+}
+
+// ---- The screen -----------------------------------------------------------------------
+
+function badge() {
+  const left = data?.day === today() ? data.cards.filter((c) => !c.outcome).length : 0;
+  (left ? navigator.setAppBadge?.(left) : navigator.clearAppBadge?.())?.catch?.(() => undefined);
+}
+const DONE = { followed: "seguito", unfollowed: "non lo segui più", not_theirs: "non è la loro", skipped: "saltato", kept: "tenuto" };
+
+function header() {
+  const cards = data?.day === today() ? data.cards : [];
+  const now = current();
+  const n = cards.filter((c) => c.outcome).length;
+  return `<header>
+    <div class="steps" aria-hidden="true">${cards.map((c) => `<i class="${c === now ? "now" : !c.outcome ? ""
+      : ["followed", "unfollowed", "kept"].includes(c.outcome) ? "done" : "off"}"></i>`).join("")}</div>
+    ${cards.length ? `<span class="count">${now ? n + 1 : n} di ${cards.length}</span>` : ""}
+    <button class="gear" data-do="settings" aria-label="Impostazioni"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+  </header>`;
+}
+function lastLine() {
+  const venue = last && last.day === data?.day ? card(last.id) : null;
+  if (!venue?.outcome) return "";
+  return `<div class="last" aria-live="polite"><span><b>✓</b> ${esc(venue.name)}: ${DONE[venue.outcome]}</span><button data-do="undo">Annulla</button></div>`;
+}
+function notes() {
+  let html = "";
+  if (message) html += `<div class="note" role="alert">${esc(message)}</div>`;
+  if (offline) html += `<div class="note">Senza rete: vai pure avanti, registro tutto quando torna.</div>`;
+  if (pushState === "off" && data?.push_key) html += `<div class="note">Ti avviso io quando è ora?<button class="go mid" data-do="push">Attiva le notifiche</button></div>`;
+  return html;
+}
+
+function screen() {
+  if (IOS && !INSTALLED && !browserAnyway) {
+    return `<main><h1>Mettila sul telefono</h1>
+      <ol><li>Tocca <b>Condividi</b> (il quadrato con la freccia in su).</li><li>Scegli <b>Aggiungi alla schermata Home</b>.</li>
+      <li>Apri <b>Segui</b> dalla sua icona.</li></ol></main>
+      <footer><button class="soft" data-do="browser">Continua qui nel browser</button></footer>`;
+  }
+  if (signedOut) {
+    return `<main><h1>Segui</h1><p class="soft">Entra una volta sola: poi l'app resta aperta per un anno.</p></main>
+      <footer><a class="go" href="/signin?to=/segui">Entra</a></footer>`;
+  }
+  if (!data || (data.day !== today() && !offline)) return `<main><p class="soft">Preparo la lista di oggi…</p></main>`;
+  if (asking) {
+    const app = pending?.stage === "instagram" ? "Instagram" : "Facebook";
+    return `${header()}<main><h1>Si è aperta l'app di ${app}?</h1><p class="soft">Te lo chiedo solo questa volta.</p></main>
+      <footer><button class="go mid" data-do="app-yes">Sì</button><button class="plain" data-do="app-no">No, una pagina web</button></footer>`;
+  }
+  const now = current();
+  if (!now) return `${header()}${end()}<footer>${notes()}${lastLine()}</footer>`;
+
+  const follow = now.mode === "follow";
+  const onInstagram = insta === now.venue_id && now.instagram;
+  const url = onInstagram ? now.instagram : now.facebook;
+  const where = onInstagram ? "Instagram" : "Facebook";
+  const waiting = pending?.id === now.venue_id;
+  return `${header()}
+    <main>
+      ${follow ? "" : `<p class="kind">Smetti di seguire</p>`}
+      <h1>${esc(now.name)}</h1>
+      <p class="soft">${esc(now.municipality)}</p>
+      <p class="soft">${onInstagram ? "Ora anche su Instagram, come pomami_menu." : follow ? "Segui come Pomami, e un mi piace a un post." : "Dal profilo Pomami."}</p>
+    </main>
+    <footer>
+      ${notes()}${lastLine()}
+      <div class="row">${waiting ? `<button class="plain" data-do="finish">Fatto, avanti</button>`
+        : onInstagram ? `<button class="plain" data-do="no-insta">Solo Facebook, avanti</button>`
+        : follow ? `<button class="plain" data-do="not_theirs">Non è la loro</button><button class="plain" data-do="skipped">Salta</button>`
+        : `<button class="plain" data-do="kept">Tieni</button><button class="plain" data-do="skipped">Salta</button>`}</div>
+      <a class="go" data-open="${onInstagram ? "instagram" : "facebook"}" href="${esc(address(url))}" ${links.mode === "web" || !IOS ? `target="_blank" rel="noopener noreferrer"` : ""}>Apri ${where}</a>
+    </footer>`;
+}
+function end() {
+  const counted = data.cards.filter((c) => c.outcome === "followed").length;
+  if (data.day !== today()) return `<main><h1>Senza rete</h1><p class="soft">La lista di oggi arriva appena torna.</p></main>`;
+  if (data.needs_area) return `<main><h1>Manca la zona</h1><p class="soft">Si sceglie nel CRM, alla voce Facebook.</p></main>`;
+  if (!data.weekday) return `<main><h1>Oggi niente</h1><p class="soft">Si riprende lunedì.</p></main>`;
+  if (!data.cards.length) return `<main><h1>Niente da seguire</h1><p class="soft">Oggi la lista è vuota.</p></main>`;
+  return `<main><div class="big">✓</div><h1>Fatto per oggi</h1><p class="soft">${counted === 1 ? "1 seguito" : counted + " seguiti"}. Puoi chiudere.</p></main>`;
+}
+let shown = "";
+function render() {
+  const html = screen();
+  // Untouched when nothing changed: replacing a button under a finger loses the tap.
+  if (html !== shown) $app.innerHTML = shown = html;
+  badge();
+}
+
+function settings() {
+  const hours = Array.from({ length: 12 }, (_, k) => k + 8);
+  $settings.innerHTML = `<h2>Impostazioni</h2>
+    <label>Avvisami alle <select data-set="hour">${hours.map((h) => `<option value="${h}" ${h === (data?.notify_hour ?? 10) ? "selected" : ""}>${h}:00</option>`).join("")}</select></label>
+    ${pushState === "on" ? `<button class="plain" data-do="test">Manda una notifica di prova</button>`
+      : pushState === "denied" ? `<p class="soft">Notifiche bloccate: Impostazioni → Notifiche → Segui.</p>`
+      : pushState === "none" ? `<p class="soft">Le notifiche funzionano dall'icona sulla schermata Home.</p>`
+      : `<button class="plain" data-do="push">Attiva le notifiche</button>`}
+    ${IOS ? `<button class="plain" data-do="links">I link non aprono l'app giusta</button>` : ""}
+    <p class="soft">Dal lunedì al venerdì, festivi esclusi.${data?.area ? ` Zona: ${esc(data.area.municipality)}; zona e numero al giorno si cambiano nel CRM, alla voce Facebook.` : ""}</p>
+    <button class="go mid" data-do="close">Chiudi</button>`;
+  if (!$settings.open) $settings.showModal();
+}
+
+const actions = {
+  settings, close: () => $settings.close(),
+  push: () => { $settings.close(); return turnOn(); },
+  test: async () => { $settings.close(); try { await api("test", {}); } catch (error) { message = "Prova non inviata: " + error.message; render(); } },
+  links: () => {
+    links = { mode: links.mode === "web" ? "app" : "web", sure: false };
+    save("links", links);
+    message = "Ora li apro in un altro modo: prova il prossimo.";
+    $settings.close();
+    render();
+  },
+  browser: () => { browserAnyway = true; load(); render(); },
+  "app-yes": () => appOpened(true), "app-no": () => appOpened(false),
+  finish, undo: () => { const venue = card(last?.id); if (venue) setOutcome(venue, null); },
+  "no-insta": () => { const venue = current(); if (venue) setOutcome(venue, venue.mode === "follow" ? "followed" : "unfollowed", { instagram: false }); },
+};
+document.addEventListener("click", (event) => {
+  const link = event.target.closest("[data-open]");
+  if (link) { message = ""; const venue = current(); if (venue) opened(venue, link.dataset.open); return; }
+  const what = event.target.closest("[data-do]")?.dataset.do;
+  if (!what) return;
+  message = "";
+  if (actions[what]) return actions[what]();
+  const venue = current();
+  if (venue) { pending = null; save("pending", null); setOutcome(venue, what); }
+});
+$settings.addEventListener("change", async (event) => {
+  if (event.target.dataset.set !== "hour") return;
+  try {
+    data.notify_hour = (await api("settings", { notify_hour: Number(event.target.value) })).notify_hour;
+    save("data", data);
+  } catch (error) { message = "Ora non salvata: " + error.message; $settings.close(); render(); }
+});
+
+// Closed by iOS while he was in Facebook: this launch is the coming back.
+if (pending && !pending.left) pending.left = pending.at;
+if (pending) back();
+render();
+if (!IOS || INSTALLED) load().then(() => push(false)).catch(() => undefined).then(render);
+</script>
+</body>
+</html>

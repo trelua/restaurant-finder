@@ -175,6 +175,39 @@ opens the day's pages as tabs, then one screen confirms them with exceptions.
   `pipeline`. Settings live in `deck_settings`. A Facebook outcome does not extend a
   contact's retention period.
 
+### Segui, the follow app (2026-12-24)
+
+The owner's way to the deck, on his iPhone. His ask (2026-12-24, after following nobody
+from the CRM's page): a PWA of its own, not a page of the CRM, that notifies him when it
+is time, "estremamente veloce e semplice": tap, open, follow, come back, do the day's
+ones, close. At `/segui` on the same site, installed with its own icon.
+
+- **One screen, one big button** (`web/public/segui/index.html`, one static file with no
+  framework). Coming back from Facebook records the venue and shows the next one under the
+  same thumb; *Annulla*, *Non è la loro* (or *Tieni*) and *Salta* are the only others. The
+  day ends with *Fatto per oggi*.
+- **Fast by construction.** The page opens from the phone's own copy (`segui-sw.js`), the
+  list from the last read; an outcome is kept on the phone and sent behind, so a slow or
+  missing network never stops him, and iOS closing the app while he is in Facebook loses
+  nothing. The server never loads the map snapshot to open the app or record an outcome:
+  only building a day's list does, and the notification has normally done it already.
+- **The day's list is fixed** once built (`deck_days`): a skipped venue brings no
+  replacement, so ten means ten. A changed area or pace rebuilds it. Who is offered, the
+  60 days, the pace and the ceiling stay the deck's rules (`lib/facebook-deck.mjs`), and
+  both pages write the same activities.
+- **The notification**, once a weekday from the hour he picks in the app (10:00 to start),
+  not on national holidays, only if something is left to do. Vercel calls
+  `/api/segui/cron` every hour; an hour it missed is made up later that day. The icon's
+  badge counts what is left.
+- **Opening the Facebook app from a Home Screen app** is iOS's decision and can't be tested
+  off the phone. Ordinary addresses are tried first (Facebook's and Instagram's
+  apple-app-site-association give every page to their apps); the first return asks him once
+  whether the app opened, and *No* switches that phone to the apps' own schemes (`fb://`,
+  `instagram://`).
+- `/follow` in the CRM stays, for the computer (*Apri tutti*) and for the area and pace.
+- Sign-in lasts a year instead of 30 days, for the whole site; the allow-list is still
+  checked on every data request.
+
 ### CRM views (step 8)
 
 The map is the geographic view; a CRM also needs the classic one. The operator decided

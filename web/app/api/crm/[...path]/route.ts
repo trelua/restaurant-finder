@@ -4,6 +4,7 @@ import {
   updateContact,
 } from "@rf/crm-records.mjs";
 import { buildDeck, DeckInputError, recordOutcome, saveDeckSettings, undoOutcome } from "@rf/facebook-deck.mjs";
+import { resetDay } from "@rf/follow-app.mjs";
 import { parseFilters } from "@rf/national-leads.mjs";
 import { CrmError, pipelineEntry, pipelineList, recordPomovi, STAGES, updatePipeline } from "@/lib/crm";
 import { db } from "@/lib/db";
@@ -126,7 +127,11 @@ export async function POST(request: Request, { params }: Params) {
       overlayChanged();
       return Response.json(result);
     }
-    if (route === "deck/settings") return Response.json({ settings: await saveDeckSettings(sql, index, body, email) });
+    if (route === "deck/settings") {
+      const settings = await saveDeckSettings(sql, index, body, email);
+      await resetDay(sql);
+      return Response.json({ settings });
+    }
     if (route === "demo") return Response.json(await requestDemo(index, String(body.venue_id || ""), email));
     if (route === "pomovi-refresh") {
       const venues = await listBridged();
