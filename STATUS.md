@@ -185,7 +185,7 @@ open), and letters and visits are not covered (`PRIVACY.md`).
 - First day, 2026-12-24 (he started early): 7 followed, 3 skipped. The three *Salta* came
   1-2 s after the automatic record of the venue before, so they were probably meant for
   *Pizza 2000*, *Osteria Mocenigo* and *CaVe Caffe* (pages he saw were stale), still
-  recorded as followed. Nothing was altered: he was asked to correct them in the app.
+  recorded as followed. They stay so: he said the first ten don't matter (2026-12-24).
   *Da Fiore*, *Brillo Parlante* and *Al Cafetier* return on Monday 2026-12-28.
 
 **Segui** (2026-12-24, `PROCESS.md` → "Segui, the follow app"): the same list as an iPhone
