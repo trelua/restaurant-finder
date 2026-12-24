@@ -1,6 +1,6 @@
 # Execution status
 
-Updated: 2026-12-22 (the Facebook deck and the venues' social links are live: `181fcd9`, `dpl_HYH7csEzux6EfsGun8Z2bBzf77SB`; map counts unchanged)
+Updated: 2026-12-24 (Segui, the follow app; map counts unchanged)
 Branch: `main`
 
 ## Current counts
@@ -184,6 +184,13 @@ open), and letters and visits are not covered (`PRIVACY.md`).
   Italy*, has an address that isn't Venice's: probably *Non è la loro*.
 - No outcome is recorded yet.
 
+**Segui** (2026-12-24, `PROCESS.md` → "Segui, the follow app"): the same list as an iPhone
+app of its own, <https://restaurants.trelua.com/segui>, with a notification at 10:00 on
+weekdays; first one due Monday 2026-12-28 (25 December is a holiday). Migration `0005`.
+Left to see on his phone, not testable off it: that the Facebook app opens from the
+Home Screen app (the app asks him, and has a second way), and that the notification arrives
+(turning it on sends a trial one).
+
 ## Track 2: website verification (on operator request)
 
 The frozen reviewer (MiMo v2.6 Pro, prompt `llm-ownership-dev-3`,
@@ -263,6 +270,18 @@ and typing filters them without more search requests. Both services' deployment
 was approved on 2026-10-20; further CRM features remain the operator's choice.
 
 ## Last verification
+
+2026-12-24 — Segui, the follow app:
+
+- `npm test`: 331, all pass but the known `lib/lib.test.mjs` first-run failure
+  (*Operating notes*), which passes on the rerun; 8 new on the day's list, the outcomes and
+  the notification. `web` typecheck and build clean.
+- The whole day walked at iPhone size on a local copy of the real venues, in WebKit and
+  Chromium: open and return, a glance too short to count, the question on the first return,
+  *Annulla*, *Non è la loro*, a reload while away, no network, Instagram, the end.
+- The push message decrypts with a phone's keys, and the service worker shows it (Chromium).
+- Production build, signed out: the page and its files 200; the data, the outcomes and the
+  hourly call 401 without their credential.
 
 2026-12-22 — social links and Facebook deck to production:
 

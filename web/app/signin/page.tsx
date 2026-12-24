@@ -17,12 +17,14 @@ const ERRORS: Record<string, string> = {
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; account?: string }>;
+  searchParams: Promise<{ error?: string; account?: string; to?: string }>;
 }) {
-  if (devEmail()) redirect("/leads");
+  const { error, account, to } = await searchParams;
+  // Segui asks to come back to itself; anything else opens the CRM.
+  const home = to === "/segui" ? to : "/leads";
+  if (devEmail()) redirect(home);
   const session = await auth();
-  if (isAllowed(session?.user?.email)) redirect("/leads");
-  const { error, account } = await searchParams;
+  if (isAllowed(session?.user?.email)) redirect(home);
 
   return (
     <main style={{ maxWidth: 420, margin: "0 auto", minHeight: "100vh", display: "flex", flexDirection: "column",
@@ -40,7 +42,7 @@ export default async function SignInPage({
       ) : null}
       <form action={async () => {
         "use server";
-        await signIn("google", { redirectTo: "/leads" });
+        await signIn("google", { redirectTo: home });
       }}>
         <button type="submit" style={{ width: "100%", height: 46, border: 0, borderRadius: 10, background: "#111827",
           color: "#fff", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>

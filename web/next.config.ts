@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
   // The app opens on the Leads table (operator, 2026-09-28); the query string carries
   // over, so an old map link with filters opens the same selection as a table.
   redirects: async () => [{ source: "/", destination: "/leads", permanent: false }],
+  // Segui, the owner's phone app: one static page (public/segui/), outside the CRM.
+  rewrites: async () => [{ source: "/segui", destination: "/segui/index.html" }],
   turbopack: { root: repositoryRoot },
 };
 

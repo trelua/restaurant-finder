@@ -18,6 +18,14 @@ What lives where:
   to follow and unfollow by hand as Pomami, one card at a time. To see it locally, sync a
   store that has social links (`import-socials.mjs` on a copy of the national store,
   then `sync:local --db <copy>`), and set the area on the page.
+- **`/segui`** is Segui, the owner's iPhone app for the same deck (`PROCESS.md` → "Segui,
+  the follow app"): a static page, manifest and icons in `public/segui/`, its service worker
+  `public/segui-sw.js` (at the root, so its scope can be `/segui`), its API
+  `app/api/segui/`, its logic and tests `lib/follow-app.mjs`. Static files are open, data is
+  behind the sign-in, `/api/segui/cron` behind `CRON_SECRET` (hourly, `vercel.json`). It
+  needs `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`; a new pair means turning the
+  notification on again on the phone. A change to the page reaches the phone on the second
+  opening: the first shows the copy it has.
 - **Online (this app, Vercel + Neon):** the pipeline and manual decisions. Nothing
   here changes what counts as verified until the laptop syncs.
 
