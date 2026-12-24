@@ -16,7 +16,7 @@ export const TOUCH_LABEL: Record<string, string> = {
 };
 /** Facebook outcomes (the deck, /follow), in the words of its buttons. */
 export const OUTCOME_LABEL: Record<string, string> = {
-  followed: "Seguita", not_theirs: "Non è la loro o è ferma", skipped: "Saltata", unfollowed: "Smesso di seguire",
+  followed: "Seguita", not_theirs: "Non è la loro o è ferma", inactive: "Pagina ferma", skipped: "Saltata", unfollowed: "Smesso di seguire",
   kept: "Tenuta",
 };
 export const TOUCH_KINDS = ["visit", "card", "letter", "call", "email", "note"];

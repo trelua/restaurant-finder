@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { DeckInputError } from "@rf/facebook-deck.mjs";
-import { dayView, notifyDue, saveNotifyHour, saveSubscription, sendToAll, setOutcome } from "@rf/follow-app.mjs";
+import { dayView, moreCards, notifyDue, saveNotifyHour, saveSubscription, sendToAll, setOutcome } from "@rf/follow-app.mjs";
 import { db } from "@/lib/db";
 import { leadIndex, NoSnapshotError, overlayChanged } from "@/lib/leads";
 import { pushPublicKey, sendPush } from "@/lib/push";
@@ -9,7 +9,8 @@ import { currentEmail, unauthorized } from "@/lib/session";
 // The API of Segui, the owner's phone app for the Facebook deck (public/segui/; rules in
 // PROCESS.md → "Segui, the follow app").
 //   GET  day         the day's list, and the push public key
-//   POST outcome     { venue_id, outcome | null, instagram? }; safe to send twice
+//   POST outcome     { venue_id, outcome | null, facebook?, instagram? }; safe to send twice
+//   POST more        adds up to ten to today's list
 //   POST subscribe   the phone's push subscription
 //   POST test        a trial notification
 //   POST settings    { notify_hour }
@@ -28,7 +29,7 @@ export async function GET(request: Request, { params }: Params) {
     return answer(() => notifyDue(db(), leadIndex, sendPush));
   }
   if (!(await currentEmail())) return unauthorized();
-  if (route === "day") return answer(async () => ({ ...(await dayView(db(), leadIndex)), push_key: pushPublicKey() }));
+  if (route === "day") return answer(async () => withKey(await dayView(db(), leadIndex)));
   return Response.json({ error: "not found" }, { status: 404 });
 }
 
@@ -45,6 +46,7 @@ export async function POST(request: Request, { params }: Params) {
       return result;
     });
   }
+  if (route === "more") return answer(async () => withKey(await moreCards(db(), leadIndex)));
   if (route === "subscribe") return answer(() => saveSubscription(db(), body, email));
   if (route === "test") {
     return answer(() => sendToAll(db(), sendPush, { title: "Segui", body: "Le notifiche funzionano." }));
@@ -52,6 +54,8 @@ export async function POST(request: Request, { params }: Params) {
   if (route === "settings") return answer(() => saveNotifyHour(db(), body.notify_hour, email));
   return Response.json({ error: "not found" }, { status: 404 });
 }
+
+const withKey = (day: object) => ({ ...day, push_key: pushPublicKey() });
 
 async function answer(handler: () => Promise<unknown>) {
   try {

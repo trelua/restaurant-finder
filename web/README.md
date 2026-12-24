@@ -25,7 +25,8 @@ What lives where:
   behind the sign-in, `/api/segui/cron` behind `CRON_SECRET` (hourly, `vercel.json`). It
   needs `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`; a new pair means turning the
   notification on again on the phone. A change to the page reaches the phone on the second
-  opening: the first shows the copy it has.
+  opening: the first shows the copy it has, or reloads by
+  itself if it has only just been opened.
 - **Online (this app, Vercel + Neon):** the pipeline and manual decisions. Nothing
   here changes what counts as verified until the laptop syncs.
 
